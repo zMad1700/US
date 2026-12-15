@@ -1,0 +1,150 @@
+.envelope-item {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.envelope-shell {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(201, 164, 106, 0.35);
+  border-radius: 12px;
+  padding: 0;
+  background: linear-gradient(145deg, #3c1e2a 0%, #241018 100%);
+  color: var(--vintage-cream);
+  cursor: pointer;
+  overflow: hidden;
+  perspective: 900px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+  transition: transform 0.28s var(--ease-silk), border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.envelope-shell:hover {
+  transform: translateY(-3px);
+  border-color: var(--rose-pink);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6), 0 0 22px rgba(233, 166, 187, 0.2);
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: linear-gradient(180deg, rgba(112, 31, 54, 0.55), rgba(62, 22, 36, 0.35));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  pointer-events: none;
+  border-bottom: 1px solid rgba(201, 164, 106, 0.28);
+}
+
+.envelope-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 34px 22px 22px;
+}
+
+.envelope-header {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.envelope-mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-accent);
+}
+
+.envelope-prompt {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  color: var(--soft-pink);
+}
+
+.envelope-action-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: rgba(232, 214, 197, 0.72);
+}
+
+.envelope-seal {
+  flex-shrink: 0;
+}
+
+.envelope-letter-paper {
+  position: relative;
+  margin-top: -4px;
+  padding: 30px 28px;
+}
+
+.envelope-corner-edit {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.envelope-salutation {
+  margin: 0 0 12px;
+  font-size: 1.65rem;
+  color: var(--burgundy-deep);
+}
+
+.envelope-attached-photo {
+  position: relative;
+  margin: 4px 0 14px;
+  padding: 8px 8px 16px;
+  background: #f9efe5;
+  border-radius: 4px;
+  box-shadow: 0 8px 18px rgba(42, 23, 28, 0.22);
+  transform: rotate(-1.2deg);
+  max-width: 280px;
+}
+
+.envelope-attach-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  color: var(--burgundy);
+  opacity: 0.85;
+}
+
+.envelope-inline-plus {
+  position: static;
+  width: 26px;
+  height: 26px;
+}
+
+.envelope-attached-photo img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.envelope-paragraphs p {
+  margin: 0 0 12px;
+  font-size: 0.99rem;
+  line-height: 1.7;
+  color: var(--ink-dark);
+}
+
+.envelope-signoff {
+  margin: 14px 0 0;
+  font-size: 1.55rem;
+  text-align: right;
+  color: var(--burgundy);
+}

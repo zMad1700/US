@@ -1,0 +1,291 @@
+.chapter-edit-toolbar {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.chapter-edit-toggle.is-editing {
+  border-color: var(--soft-pink);
+  background: rgba(112, 31, 54, 0.56);
+  color: #ffffff;
+  box-shadow: var(--glow-rose);
+}
+
+.chapter-add-btn {
+  padding: 10px 20px;
+  font-size: 0.94rem;
+}
+
+.item-edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  position: relative;
+  z-index: 10;
+}
+
+.item-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 166, 187, 0.35);
+  background: rgba(18, 9, 20, 0.86);
+  color: var(--soft-pink);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.item-mini-btn:hover {
+  border-color: #ffffff;
+  background: rgba(112, 31, 54, 0.72);
+}
+
+.item-mini-btn--danger {
+  border-color: rgba(255, 132, 156, 0.36);
+  color: #ff9fb3;
+}
+
+/* Editor Modal */
+.editor-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(8, 3, 6, 0.82);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.editor-modal-panel {
+  width: min(560px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(30, 16, 26, 0.97), rgba(14, 7, 12, 0.98));
+  border: 1px solid rgba(201, 164, 106, 0.36);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.85);
+  padding: 22px 24px;
+}
+
+.editor-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px dashed rgba(201, 164, 106, 0.25);
+}
+
+.editor-modal-title {
+  margin: 0;
+  font-size: 1.55rem;
+  color: var(--soft-pink);
+}
+
+.editor-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-rose);
+  background: rgba(16, 9, 13, 0.85);
+  color: var(--soft-pink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.editor-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.editor-field-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-accent);
+}
+
+.editor-field input,
+.editor-field textarea,
+.editor-field select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(233, 166, 187, 0.28);
+  background: rgba(14, 7, 12, 0.88);
+  color: var(--vintage-cream);
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.editor-field input:focus,
+.editor-field textarea:focus,
+.editor-field select:focus {
+  border-color: var(--soft-pink);
+  box-shadow: 0 0 14px rgba(233, 166, 187, 0.22);
+}
+
+.editor-media-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editor-image-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.editor-image-thumb {
+  width: 76px;
+  height: 76px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(233, 166, 187, 0.35);
+}
+
+.editor-image-placeholder {
+  width: 76px;
+  height: 76px;
+  border-radius: 10px;
+  border: 1px dashed rgba(201, 164, 106, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  color: rgba(232, 214, 197, 0.6);
+}
+
+.editor-image-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.editor-file-label {
+  padding: 8px 16px;
+  font-size: 0.88rem;
+}
+
+.editor-remove-btn {
+  padding: 8px 14px;
+  font-size: 0.84rem;
+  color: #ff9fb3;
+}
+
+.editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.editor-actions-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.editor-field > span {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-accent);
+}
+
+/* Direct `+` Gallery Photo Picker Icon on Images */
+.photo-plus-badge {
+  position: absolute;
+  z-index: 6;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(16, 9, 13, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(245, 206, 218, 0.56);
+  color: #f5ceda;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.88;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.photo-plus-badge--bottom-right {
+  bottom: 8px;
+  right: 8px;
+}
+
+.photo-plus-badge--top-right {
+  top: 8px;
+  right: 8px;
+}
+
+.photo-plus-badge:hover,
+.photo-plus-badge:focus-within {
+  opacity: 1;
+  transform: scale(1.1);
+  background: rgba(112, 31, 54, 0.92);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.photo-plus-badge.is-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Discreet Single-Icon Corner Action Button */
+.card-corner-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 206, 218, 0.42);
+  background: rgba(16, 9, 13, 0.74);
+  backdrop-filter: blur(6px);
+  color: var(--soft-pink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.card-corner-icon-btn:hover {
+  transform: scale(1.08);
+  background: rgba(112, 31, 54, 0.9);
+  border-color: #ffffff;
+  color: #ffffff;
+}

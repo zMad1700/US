@@ -1,0 +1,174 @@
+.scrapbook-board {
+  position: relative;
+  padding: 12px 12px 42px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+
+.scrapbook-rows-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.scrapbook-string-row {
+  position: relative;
+}
+
+/* Overlap wire directly so clothespins clamp right onto the string curve */
+.scrapbook-row-grid {
+  position: relative;
+  z-index: 6;
+  margin-top: -48px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+
+.scrapbook-row-grid.scrapbook-row-grid--single {
+  grid-template-columns: minmax(0, 320px);
+  justify-content: center;
+}
+
+/* Exact quadratic Bézier drop offsets:
+   Wire: y(t) = 10 + 72 * t * (1 - t)
+   Side cols (t=0.167, 0.833): wire at y=20px -> notch at -3px -> margin-top: 23px
+   Middle col (t=0.500): wire at y=28px -> notch at -3px -> margin-top: 31px */
+.scrapbook-col-0,
+.scrapbook-col-2 {
+  margin-top: 23px;
+}
+
+.scrapbook-col-1 {
+  margin-top: 31px;
+}
+
+.scrapbook-bottom-wrap {
+  margin-top: 48px;
+  display: block;
+}
+
+.scrapbook-sticky-note {
+  max-width: 540px;
+  width: 100%;
+  margin: 0 auto 24px;
+  text-align: center;
+  transform: rotate(1deg);
+}
+
+.scrapbook-note-headline {
+  margin: 0 0 8px;
+  font-size: 1.95rem;
+  line-height: 1.1;
+  color: var(--burgundy-deep);
+}
+
+.scrapbook-note-body {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+}
+
+.scrapbook-note-body code {
+  color: var(--burgundy);
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .scrapbook-board {
+    padding: 12px 18px 36px;
+  }
+
+  .vertical-fairy-garland {
+    display: none;
+  }
+
+  .scrapbook-row-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 22px;
+  }
+
+  .scrapbook-col-0,
+  .scrapbook-col-1,
+  .scrapbook-col-2 {
+    margin-top: 26px;
+  }
+}
+
+@media (max-width: 600px) {
+  .scrapbook-board {
+    padding: 10px 8px 32px;
+  }
+
+  .scrapbook-row-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .scrapbook-col-0 {
+    margin-top: 31px;
+  }
+
+  .scrapbook-col-1,
+  .scrapbook-col-2 {
+    margin-top: 12px;
+  }
+}
+
+.scrapbook-add-polaroid {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+.scrapbook-add-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1.5px dashed rgba(233, 166, 187, 0.45);
+  background: linear-gradient(155deg, rgba(36, 16, 26, 0.92), rgba(16, 9, 13, 0.96));
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.scrapbook-add-polaroid:hover .scrapbook-add-frame {
+  border-color: var(--soft-pink);
+  background: linear-gradient(155deg, rgba(64, 24, 42, 0.94), rgba(20, 10, 16, 0.96));
+}
+
+.scrapbook-add-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(245, 206, 218, 0.55);
+  background: rgba(112, 31, 54, 0.55);
+  color: #f5ceda;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 22px rgba(233, 166, 187, 0.25);
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.scrapbook-add-polaroid:hover .scrapbook-add-circle {
+  transform: scale(1.08);
+  background: rgba(112, 31, 54, 0.88);
+}
+
+.scrapbook-add-hint {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 206, 218, 0.85);
+}
+
+.scrapbook-note-corner-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}

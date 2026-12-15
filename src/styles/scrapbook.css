@@ -1,0 +1,313 @@
+/* ==========================================================
+   LOVE ARCHIVE — VINTAGE SCRAPBOOK & HYBRID EFFECTS SYSTEM
+   ========================================================== */
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+/* Vintage Paper Film Grain & Vignette Overlay */
+.scrapbook-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.055;
+  background-image: radial-gradient(rgba(232, 214, 197, 0.7) 0.55px, transparent 0.55px);
+  background-size: 4px 4px;
+}
+
+.scrapbook-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 45%, transparent 60%, rgba(10, 5, 16, 0.42) 100%);
+}
+
+/* Main Content Frame (Full-Width Cinema Scrapbook) */
+.app-main {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+  padding: 90px 34px 88px;
+}
+
+.page-shell {
+  max-width: 1220px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* Scrapbook Header Banner */
+.page-header {
+  text-align: center;
+  margin-bottom: 42px;
+  position: relative;
+  padding-top: 8px;
+}
+
+.page-subtitle {
+  max-width: 620px;
+  margin: 12px auto 0;
+  color: rgba(232, 214, 197, 0.84);
+  font-size: 1.04rem;
+  font-style: italic;
+}
+
+.divider-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 18px auto 0;
+  max-width: 320px;
+  color: var(--gold-accent);
+}
+
+.divider-ornament::before,
+.divider-ornament::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-accent), transparent);
+}
+
+/* Vintage Velvet Card & Torn Paper Surfaces */
+.velvet-card {
+  position: relative;
+  background: linear-gradient(155deg, rgba(26, 14, 24, 0.82), rgba(14, 7, 13, 0.86));
+  border: 1px solid var(--border-rose);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(245, 206, 218, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+.velvet-card-gold {
+  border-color: var(--border-gold);
+  box-shadow: var(--shadow-card), 0 0 28px rgba(201, 164, 106, 0.08);
+}
+
+/* Torn Vintage Paper Sheet */
+.parchment-note {
+  position: relative;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 250, 242, 0.65), transparent 55%),
+    radial-gradient(circle at 85% 82%, rgba(191, 160, 127, 0.35), transparent 55%),
+    linear-gradient(160deg, #efe0d0 0%, #dfc6ae 56%, #d0b295 100%);
+  color: var(--ink-dark);
+  padding: 28px 26px;
+  border-radius: 4px;
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.55),
+    inset 0 0 36px rgba(112, 31, 54, 0.12);
+  clip-path: polygon(
+    0% 1%, 4% 0%, 9% 1.5%, 14% 0.2%, 20% 1.2%, 26% 0%, 33% 1.3%, 40% 0.3%,
+    47% 1.1%, 54% 0%, 62% 1.4%, 70% 0.2%, 78% 1.1%, 86% 0.1%, 94% 1.3%, 100% 0.3%,
+    99.3% 12%, 100% 25%, 99.2% 40%, 100% 56%, 99.4% 72%, 100% 88%, 99.5% 99%,
+    93% 100%, 85% 98.8%, 77% 100%, 68% 98.7%, 59% 99.8%, 50% 98.9%, 41% 100%,
+    32% 98.8%, 23% 99.9%, 15% 98.7%, 7% 100%, 0.4% 99%,
+    0.8% 82%, 0% 66%, 0.7% 49%, 0.1% 31%, 0.8% 15%
+  );
+}
+
+/* Washi Tape Decoration */
+.washi-tape {
+  position: absolute;
+  width: 92px;
+  height: 24px;
+  background: linear-gradient(90deg, rgba(201, 164, 106, 0.48), rgba(233, 166, 187, 0.42));
+  border-left: 2px dashed rgba(255, 255, 255, 0.25);
+  border-right: 2px dashed rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(2px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.washi-tape--top-left {
+  top: -10px;
+  left: 18px;
+  transform: rotate(-14deg);
+}
+
+.washi-tape--top-right {
+  top: -10px;
+  right: 18px;
+  transform: rotate(12deg);
+}
+
+.washi-tape--top-center {
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+/* Polaroid Frame */
+.polaroid-card {
+  display: block;
+  width: 100%;
+  position: relative;
+  background: linear-gradient(170deg, #f3e8dc 0%, #e7d4c0 100%);
+  color: var(--ink-dark);
+  padding: 13px 13px 44px;
+  border-radius: 4px;
+  box-shadow: var(--shadow-polaroid);
+  transform-style: preserve-3d;
+  transition: transform 0.35s var(--ease-silk), box-shadow 0.35s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.polaroid-card:hover {
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.75),
+    0 0 26px rgba(233, 166, 187, 0.3);
+  z-index: 5;
+}
+
+.polaroid-photo-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3.6;
+  background: #140b10;
+  overflow: hidden;
+  border: 1px solid rgba(42, 23, 28, 0.2);
+}
+
+.polaroid-photo-wrap img,
+.polaroid-photo-wrap svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease-silk);
+}
+
+.polaroid-card:hover .polaroid-photo-wrap img,
+.polaroid-card:hover .polaroid-photo-wrap svg {
+  transform: scale(1.05);
+}
+
+.polaroid-caption {
+  margin: 12px 2px 0;
+  font-family: var(--font-hand);
+  font-size: 1.32rem;
+  line-height: 1.15;
+  color: var(--ink-dark);
+  text-align: center;
+}
+
+.polaroid-date {
+  position: absolute;
+  bottom: 10px;
+  right: 14px;
+  font-family: var(--font-hand);
+  font-size: 0.98rem;
+  color: var(--ink-muted);
+}
+
+/* Wooden Clothespin for Hanging Polaroids */
+.clothespin {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 34px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #8e6744, #c59b70 45%, #7d5837);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+  z-index: 6;
+}
+
+.clothespin::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 1px;
+  right: 1px;
+  height: 3px;
+  background: #443123;
+}
+
+/* Full-Width Edge-to-Edge Hanging Fairy String Light Wire */
+.fairy-wire {
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 48px;
+  margin: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 5;
+}
+
+.fairy-bulb {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff2d6;
+  box-shadow:
+    0 0 8px 3px rgba(255, 224, 158, 0.85),
+    0 0 22px 6px rgba(233, 166, 187, 0.45);
+  animation: fairyTwinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes fairyTwinkle {
+  0%, 100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+/* Glowing Neon Line-Art Heart Pulse */
+.glow-heart-svg {
+  filter: drop-shadow(0 0 8px rgba(233, 166, 187, 0.65));
+}
+
+/* Wax Seal */
+.wax-seal {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #a53151 0%, #701f36 55%, #3d0c1b 100%);
+  border: 2px solid rgba(233, 166, 187, 0.35);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.55),
+    inset 0 2px 5px rgba(255, 206, 220, 0.3),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f5ceda;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 1024px) {
+  .app-main {
+    padding: 86px 22px 64px;
+  }
+}
+
+@media (max-width: 600px) {
+  .app-main {
+    padding: 80px 14px 56px;
+  }
+
+  .page-header {
+    margin-bottom: 28px;
+  }
+}

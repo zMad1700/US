@@ -1,0 +1,531 @@
+.home-page {
+  display: flex;
+  flex-direction: column;
+  gap: 74px;
+}
+
+/* Transparent Hero Framing the Global Persistent Twilight Sky & Couple */
+.home-hero {
+  position: relative;
+  min-height: calc(100vh - 90px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 44px 20px 260px;
+  text-align: center;
+}
+
+.home-hero-content {
+  position: relative;
+  z-index: 4;
+  max-width: 740px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.25s ease-out;
+}
+
+.twilight-title-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.twilight-hero-title {
+  margin: 0;
+  font-family: 'Dancing Script', var(--font-script);
+  font-weight: 700;
+  font-size: clamp(3.5rem, 7.2vw, 5.8rem);
+  line-height: 1.04;
+  color: #fff5f9;
+  text-shadow:
+    0 4px 26px rgba(233, 146, 200, 0.55),
+    0 2px 14px rgba(17, 8, 40, 0.72);
+}
+
+.twilight-title-heart {
+  display: inline-flex;
+  transform: rotate(8deg) translateY(2px);
+  filter: drop-shadow(0 0 12px rgba(255, 198, 224, 0.85));
+}
+
+.hero-title-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.twilight-subtitle {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.3vw, 1.7rem);
+  letter-spacing: 0.1em;
+  color: #fdeaf2;
+  text-shadow: 0 2px 14px rgba(14, 7, 30, 0.8);
+}
+
+.twilight-personal-note {
+  margin: 0;
+  max-width: 560px;
+  font-size: 0.98rem;
+  color: rgba(252, 232, 240, 0.88);
+  text-shadow: 0 2px 12px rgba(14, 7, 30, 0.85);
+}
+
+.home-hero-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.twilight-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 30px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 204, 225, 0.72);
+  background: linear-gradient(135deg, rgba(224, 118, 162, 0.36), rgba(142, 56, 118, 0.44));
+  backdrop-filter: blur(10px);
+  color: #fff6fa;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow:
+    0 8px 28px rgba(16, 6, 32, 0.45),
+    0 0 22px rgba(240, 152, 196, 0.35),
+    inset 0 0 14px rgba(255, 220, 236, 0.22);
+  transition: transform 0.25s var(--ease-silk), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.twilight-cta-pill:hover {
+  transform: translateY(-2px) scale(1.02);
+  border-color: #ffffff;
+  box-shadow:
+    0 12px 34px rgba(16, 6, 32, 0.6),
+    0 0 32px rgba(245, 174, 210, 0.55);
+}
+
+.twilight-secondary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 238, 0.34);
+  background: rgba(16, 9, 32, 0.45);
+  backdrop-filter: blur(8px);
+  color: #fbeaf1;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  transition: all 0.25s ease;
+}
+
+.twilight-secondary-pill:hover {
+  border-color: rgba(255, 204, 225, 0.7);
+  background: rgba(112, 31, 54, 0.48);
+}
+
+/* Section Intro */
+.section-intro {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+/* Full-Width Continuous Leftward Hanging Polaroids along Curved Wire */
+.home-polaroid-marquee {
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 365px;
+  margin-top: -48px;
+  z-index: 6;
+  overflow: visible;
+}
+
+.home-marquee-polaroid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 50% -3px;
+  will-change: transform;
+}
+
+.home-marquee-polaroid:hover {
+  z-index: 25;
+}
+
+.home-section-cta {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+}
+
+/* STAGE 3: Full-Width Edge-to-Edge Kinetic Ribbon & Borderless Quote */
+.home-kinetic-interlude {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.kinetic-ribbon-track {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  border: none;
+  padding: 14px 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.kinetic-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  white-space: nowrap;
+  will-change: transform;
+  text-shadow: 0 2px 14px rgba(10, 5, 20, 0.85);
+}
+
+.kinetic-ribbon-top {
+  font-size: 1.25rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 206, 218, 0.85);
+  transform: translateX(-4%);
+}
+
+.kinetic-ribbon-bottom {
+  font-size: 1.7rem;
+  color: rgba(235, 198, 134, 0.9);
+  transform: translateX(-18%);
+}
+
+.interlude-quote-card {
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 26px 24px 30px;
+  text-align: center;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.interlude-ink-quote {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  color: #fff3f8;
+  text-shadow:
+    0 2px 18px rgba(10, 4, 20, 0.92),
+    0 0 26px rgba(233, 166, 187, 0.55);
+}
+
+/* STAGE 4: 3D Scroll-Driven Coverflow Memory Arc */
+.archive-coverflow-runway {
+  position: relative;
+  min-height: 210vh;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.archive-sticky-stage {
+  position: sticky;
+  top: 76px;
+  min-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 20px 26px;
+  overflow: hidden;
+}
+
+.coverflow-header {
+  margin-bottom: 16px;
+}
+
+.coverflow-viewport {
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  height: 410px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coverflow-card {
+  position: absolute;
+  width: 310px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(24, 12, 26, 0.84), rgba(12, 6, 16, 0.9));
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(201, 164, 106, 0.24);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  user-select: none;
+  will-change: transform, opacity;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.coverflow-card:hover,
+.coverflow-card.is-active {
+  border-color: rgba(245, 206, 218, 0.72);
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.82),
+    0 0 34px rgba(233, 166, 187, 0.36);
+}
+
+.coverflow-card:hover {
+  z-index: 30 !important;
+  opacity: 1 !important;
+}
+
+.coverflow-art-wrap {
+  position: relative;
+  height: 170px;
+  overflow: hidden;
+}
+
+.coverflow-art-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease-silk);
+}
+
+.coverflow-card.is-active:hover .coverflow-art-wrap img {
+  transform: scale(1.06);
+}
+
+.coverflow-art-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgba(16, 8, 20, 0.94) 100%);
+}
+
+.coverflow-num-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(14, 7, 18, 0.72);
+  border: 1px solid rgba(201, 164, 106, 0.42);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--gold-accent);
+}
+
+.coverflow-icon-medallion {
+  position: absolute;
+  left: 20px;
+  bottom: 12px;
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(164, 48, 82, 0.85), rgba(72, 17, 33, 0.96));
+  border: 1px solid rgba(245, 206, 218, 0.55);
+  color: #fff2f7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(233, 166, 187, 0.42);
+}
+
+.coverflow-body {
+  padding: 14px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coverflow-badge {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-accent);
+}
+
+.coverflow-title {
+  margin: 0;
+  font-size: 1.48rem;
+  color: #fff4f8;
+}
+
+.coverflow-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: rgba(232, 214, 197, 0.78);
+}
+
+.coverflow-cta {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  color: var(--soft-pink);
+}
+
+.coverflow-controls {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.coverflow-nav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(233, 166, 187, 0.34);
+  background: rgba(18, 10, 24, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--soft-pink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.coverflow-nav-btn:hover:not(:disabled) {
+  border-color: #ffffff;
+  background: rgba(112, 31, 54, 0.6);
+}
+
+.coverflow-nav-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.coverflow-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.coverflow-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 164, 106, 0.36);
+  background: rgba(232, 214, 197, 0.25);
+  cursor: pointer;
+  transition: all 0.24s var(--ease-silk);
+}
+
+.coverflow-dot:hover {
+  border-color: var(--rose-pink);
+  background: rgba(233, 166, 187, 0.6);
+}
+
+.coverflow-dot.is-active {
+  width: 26px;
+  background: linear-gradient(90deg, var(--rose-pink), var(--soft-pink));
+  border-color: #ffffff;
+  box-shadow: 0 0 12px rgba(233, 166, 187, 0.65);
+}
+
+/* STAGE 5: Embedded Music Player Section */
+.home-music-section {
+  position: relative;
+  z-index: 4;
+}
+
+/* STAGE 6: Footer Wax-Seal Stamp */
+.home-footer-note {
+  display: flex;
+  justify-content: center;
+}
+
+.home-parchment-footer {
+  max-width: 590px;
+  width: 100%;
+  text-align: center;
+  padding: 32px 28px 26px;
+}
+
+.footer-stamp-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.footer-stamp-ring {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--burgundy);
+  pointer-events: none;
+}
+
+.home-parchment-footer p {
+  margin: 0;
+  font-size: 1.65rem;
+  color: var(--burgundy-deep);
+}
+
+@media (max-width: 1080px) {
+  .home-hero {
+    min-height: calc(100vh - 90px);
+    padding: 36px 20px 220px;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-hero {
+    min-height: calc(100vh - 80px);
+    padding: 24px 12px 190px;
+  }
+
+  .twilight-title-row {
+    gap: 10px;
+  }
+
+  .twilight-title-heart svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .home-polaroid-marquee {
+    height: 320px;
+  }
+
+  .archive-coverflow-runway {
+    min-height: 165vh;
+  }
+
+  .coverflow-card {
+    width: 274px;
+  }
+}

@@ -1,0 +1,60 @@
+.shooting-stars-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.twilight-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff2fa;
+  box-shadow: 0 0 8px rgba(245, 206, 218, 0.85);
+  animation: twilightSparkle 3.4s ease-in-out infinite;
+}
+
+@keyframes twilightSparkle {
+  0%, 100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.65);
+  }
+}
+
+.shooting-star-item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  transform: rotate(-30deg);
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+.shooting-star-head {
+  position: relative;
+  order: -1;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 0 10px 3px #ffb7dc,
+    0 0 22px 6px rgba(214, 114, 255, 0.72);
+}
+
+.shooting-star-tail {
+  width: 135px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 240, 249, 0.95) 0%,
+    rgba(233, 146, 224, 0.65) 42%,
+    rgba(147, 74, 224, 0) 100%
+  );
+  filter: drop-shadow(0 0 6px rgba(233, 146, 224, 0.75));
+}

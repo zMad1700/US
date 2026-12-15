@@ -1,0 +1,35 @@
+.letters-stage {
+  position: relative;
+}
+
+.letters-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.letters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.letters-corner-rose {
+  position: fixed;
+  right: -24px;
+  bottom: -24px;
+  width: 150px;
+  height: 150px;
+  opacity: 0.32;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (max-width: 860px) {
+  .letters-grid {
+    grid-template-columns: 1fr;
+  }
+}

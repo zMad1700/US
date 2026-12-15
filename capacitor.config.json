@@ -1,0 +1,8 @@
+{
+  "appId": "com.ourarchive.scrapbook",
+  "appName": "Our Archive",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

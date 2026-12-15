@@ -1,0 +1,46 @@
+:root {
+  /* Core Dark Vintage Romantic Palette */
+  --bg-primary: #10090d;
+  --bg-secondary: #1b1017;
+  --bg-elevated: #24141e;
+  --bg-glass: rgba(27, 16, 23, 0.78);
+  --bg-parchment: #e8d6c5;
+  --bg-parchment-dark: #d5bda7;
+
+  /* Romantic Accents */
+  --burgundy: #701f36;
+  --burgundy-deep: #481121;
+  --rose-pink: #e9a6bb;
+  --soft-pink: #f5ceda;
+  --vintage-cream: #e8d6c5;
+  --gold-accent: #c9a46a;
+  --gold-soft: rgba(201, 164, 106, 0.35);
+
+  /* Ink & Borders */
+  --ink-dark: #2a171c;
+  --ink-muted: #5a3c44;
+  --border-rose: rgba(233, 166, 187, 0.22);
+  --border-gold: rgba(201, 164, 106, 0.28);
+
+  /* Glows & Shadows */
+  --glow-rose: 0 0 24px rgba(233, 166, 187, 0.28);
+  --glow-burgundy: 0 0 36px rgba(112, 31, 54, 0.55);
+  --glow-gold: 0 0 22px rgba(201, 164, 106, 0.3);
+  --shadow-polaroid: 0 18px 40px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(112, 31, 54, 0.25);
+  --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.55);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Great Vibes', 'Brush Script MT', cursive;
+  --font-hand: 'Caveat', 'Segoe Script', cursive;
+  --font-body: 'Lora', Georgia, serif;
+
+  /* Layout */
+  --sidebar-width: 268px;
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  /* Motion */
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+}

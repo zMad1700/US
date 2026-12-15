@@ -1,0 +1,208 @@
+.countdown-stage {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.countdown-hero-card {
+  position: relative;
+  padding: 36px 28px 32px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.countdown-glowing-heart {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--soft-pink);
+  background: radial-gradient(circle, rgba(233, 166, 187, 0.22), rgba(112, 31, 54, 0.45));
+  border: 1px solid rgba(233, 166, 187, 0.45);
+  box-shadow: 0 0 28px rgba(233, 166, 187, 0.55);
+  animation: heartPulseGlow 2.2s ease-in-out infinite;
+}
+
+@keyframes heartPulseGlow {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 22px rgba(233, 166, 187, 0.45);
+  }
+  50% {
+    transform: scale(1.09);
+    box-shadow: 0 0 40px rgba(233, 166, 187, 0.78);
+  }
+}
+
+.countdown-hourglass-wrap {
+  width: 96px;
+  margin-top: -4px;
+}
+
+.countdown-couple-frame {
+  width: 175px;
+  padding: 8px 8px 18px;
+  border-radius: 5px;
+  background: linear-gradient(170deg, #f3e8dc, #e7d4c0);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  transform: rotate(-2deg);
+}
+
+.countdown-couple-frame img {
+  width: 100%;
+  aspect-ratio: 4 / 3.5;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.hourglass-svg {
+  width: 100%;
+  filter: drop-shadow(0 0 18px rgba(201, 164, 106, 0.45));
+}
+
+.hourglass-sand-stream {
+  animation: sandDrop 1.2s linear infinite;
+}
+
+@keyframes sandDrop {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+.countdown-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(96px, 130px));
+  gap: 14px;
+  width: 100%;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.countdown-tile {
+  padding: 20px 10px;
+  border-radius: 16px;
+  background: linear-gradient(165deg, rgba(112, 31, 54, 0.34), rgba(16, 9, 13, 0.85));
+  border: 1px solid rgba(233, 166, 187, 0.32);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(233, 166, 187, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.countdown-num {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--soft-pink);
+  text-shadow: 0 0 14px rgba(233, 166, 187, 0.4);
+}
+
+.countdown-unit {
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-accent);
+}
+
+.celebration-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--soft-pink);
+}
+
+.celebration-banner h2 {
+  margin: 0;
+  font-size: 2.6rem;
+}
+
+.together-strip {
+  margin-top: 6px;
+  padding: 14px 22px;
+  border-radius: 14px;
+  background: rgba(16, 9, 13, 0.55);
+  border: 1px dashed var(--border-gold);
+}
+
+.together-label {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(232, 214, 197, 0.72);
+}
+
+.together-value {
+  margin: 4px 0 0;
+  font-size: 1.55rem;
+  color: var(--rose-pink);
+}
+
+.countdown-config-panel {
+  margin-top: 8px;
+  width: 100%;
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(16, 9, 13, 0.76);
+  border: 1px solid var(--border-gold);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 16px;
+}
+
+.config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  font-size: 0.82rem;
+  color: var(--gold-accent);
+}
+
+.config-field input {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-rose);
+  background: var(--bg-secondary);
+  color: var(--vintage-cream);
+}
+
+.config-field--wide {
+  flex: 1 1 100%;
+}
+
+.config-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--vintage-cream);
+  cursor: pointer;
+}
+
+.config-photo-slot {
+  width: 100%;
+  text-align: left;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(201, 164, 106, 0.25);
+}
+
+.config-saved-hint {
+  font-size: 0.8rem;
+  color: var(--rose-pink);
+}
+
+@media (max-width: 640px) {
+  .countdown-tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
