@@ -11,7 +11,11 @@ function walkFiles(dir, rootDir) {
       results.push(...walkFiles(full, rootDir));
     } else {
       const rel = `/${path.relative(rootDir, full).replace(/\\/g, '/')}`;
-      if (rel !== '/sw.js' && rel !== '/precache-manifest.json') {
+      if (
+        rel !== '/sw.js' &&
+        rel !== '/precache-manifest.json' &&
+        rel !== '/_headers'
+      ) {
         results.push(rel);
       }
     }
