@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Our Archive</string>
+    <string name="title_activity_main">Our Archive</string>
+    <string name="package_name">com.ourarchive.scrapbook</string>
+    <string name="custom_url_scheme">com.ourarchive.scrapbook</string>
+</resources>

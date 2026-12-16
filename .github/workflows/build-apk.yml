@@ -1,0 +1,87 @@
+name: Build Offline Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - 'vite.config.js'
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies and bundle offline web assets
+        run: |
+          npm ci
+          npm run build
+          npx cap copy android
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Gradle packages
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Generate CI signing keystore and build signed offline APK
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/our-archive-ci.jks
+          KEYSTORE_PASSWORD: ${{ github.run_id }}OurArchive!
+          KEY_ALIAS: ourarchive
+          KEY_PASSWORD: ${{ github.run_id }}OurArchive!
+        run: |
+          keytool -genkeypair -v -keystore "$KEYSTORE_FILE" \
+            -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
+            -keypass "$KEY_PASSWORD" -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Our Archive, OU=Scrapbook, O=Our Archive, L=Web, S=Web, C=US"
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleRelease
+          cd ..
+          cp android/app/build/outputs/apk/release/app-release.apk Our-Archive-Offline.apk
+          ls -lh Our-Archive-Offline.apk
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Our-Archive-Offline-APK
+          path: Our-Archive-Offline.apk
+          if-no-files-found: error
+
+      - name: Publish direct APK download on GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release upload apk-latest Our-Archive-Offline.apk --clobber
+          else
+            gh release create apk-latest Our-Archive-Offline.apk \
+              --title "Our Archive Offline Android APK" \
+              --notes "100% standalone offline Android APK for Our Archive (bundles Twilight + Midnight modes, Moment Albums, built-in songs, and photo/video local storage — works offline immediately after install without requiring Wi-Fi)."
+          fi

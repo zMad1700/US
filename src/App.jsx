@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { App as CapApp } from '@capacitor/app';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import AmbientParticles from './components/AmbientParticles';
 import { ArchiveNoticeToast } from './components/ArchiveEditorUI';
 import CursorAura from './components/CursorAura';
@@ -22,6 +23,66 @@ import ScrapbookPage from './pages/ScrapbookPage';
 import SecretMessagesPage from './pages/SecretMessagesPage';
 import SurpriseGiftsPage from './pages/SurpriseGiftsPage';
 
+function CapacitorBackHandler() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.Capacitor) return undefined;
+    let handle = null;
+    let active = true;
+
+    CapApp.addListener('backButton', ({ canGoBack }) => {
+      const topPhotoClose = document.querySelector(
+        '.photo-modal-backdrop--top .photo-modal-close'
+      );
+      if (topPhotoClose) {
+        topPhotoClose.click();
+        return;
+      }
+      const editorClose = document.querySelector('.editor-modal-close');
+      if (editorClose) {
+        editorClose.click();
+        return;
+      }
+      const photoClose = document.querySelector('.photo-modal-close');
+      if (photoClose) {
+        photoClose.click();
+        return;
+      }
+      const albumClose = document.querySelector('.album-close-btn');
+      if (albumClose) {
+        albumClose.click();
+        return;
+      }
+      if (location.pathname !== '/') {
+        if (canGoBack && (window.history.state?.idx ?? 0) > 0) {
+          navigate(-1);
+        } else {
+          navigate('/');
+        }
+        return;
+      }
+      CapApp.exitApp();
+    })
+      .then((listener) => {
+        if (active) {
+          handle = listener;
+        } else {
+          listener.remove();
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      handle?.remove?.();
+    };
+  }, [location.pathname, navigate]);
+
+  return null;
+}
+
 function ArchiveAppShell() {
   const [hasEntered, setHasEntered] = useState(false);
   const { archive, themeMode, isNightMode } = useArchive();
@@ -35,6 +96,7 @@ function ArchiveAppShell() {
 
   return (
     <BrowserRouter>
+      <CapacitorBackHandler />
       <div className="app-shell">
         {isNightMode ? <NightBackdrop /> : <TwilightBackdrop />}
         <AmbientParticles />
