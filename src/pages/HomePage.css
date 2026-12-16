@@ -588,7 +588,7 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.56);
 }
 
-@media (max-width: 900px), (hover: none), (pointer: coarse) {
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
   .hero-title-char {
     will-change: auto;
   }

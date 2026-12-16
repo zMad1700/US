@@ -30,3 +30,56 @@
     rgba(14, 8, 18, 0.42) 100%
   );
 }
+
+.twilight-lite-fx-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.twilight-lite-mist {
+  animation: twilightLiteMist 6s ease-in-out infinite;
+}
+
+.twilight-lite-mist.delay-1 {
+  animation-delay: -2s;
+}
+
+.twilight-lite-mist.delay-2 {
+  animation-delay: -4s;
+}
+
+.twilight-lite-dot {
+  animation: twilightLiteBokeh 2.8s ease-in-out infinite;
+}
+
+.twilight-lite-dot.group-1 {
+  animation-delay: -0.9s;
+}
+
+.twilight-lite-dot.group-2 {
+  animation-delay: -1.8s;
+}
+
+@keyframes twilightLiteMist {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes twilightLiteBokeh {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}

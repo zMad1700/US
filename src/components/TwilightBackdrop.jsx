@@ -237,12 +237,67 @@ export default function TwilightBackdrop() {
   return (
     <div className="twilight-global-backdrop" aria-hidden="true">
       {hasCustomPhoto || isLiteMode ? (
-        <img
-          src={backdropSrc}
-          alt=""
-          className="twilight-global-img"
-          decoding="async"
-        />
+        <>
+          <img
+            src={backdropSrc}
+            alt=""
+            className="twilight-global-img"
+            decoding="async"
+          />
+          {!reducedMotion && !hasCustomPhoto && (
+            <svg
+              className="twilight-lite-fx-svg"
+              viewBox="0 0 1344 756"
+              preserveAspectRatio="xMidYMax slice"
+            >
+              <defs>
+                <radialGradient id="twLiteWarm" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#ffbfa8" stopOpacity="0.46" />
+                  <stop offset="58%" stopColor="#f48b94" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#f48b94" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="twLiteRose" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#e58ca8" stopOpacity="0.34" />
+                  <stop offset="62%" stopColor="#9a5388" stopOpacity="0.14" />
+                  <stop offset="100%" stopColor="#9a5388" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <ellipse
+                className="twilight-lite-mist"
+                cx="420"
+                cy="365"
+                rx="280"
+                ry="72"
+                fill="url(#twLiteWarm)"
+              />
+              <ellipse
+                className="twilight-lite-mist delay-1"
+                cx="920"
+                cy="360"
+                rx="280"
+                ry="72"
+                fill="url(#twLiteRose)"
+              />
+              <ellipse
+                className="twilight-lite-mist delay-2"
+                cx="672"
+                cy="405"
+                rx="240"
+                ry="90"
+                fill="url(#twLiteWarm)"
+              />
+              <g>
+                {CITY_LIGHTS.map((light, idx) => (
+                  <g key={idx} className={`twilight-lite-dot group-${idx % 3}`}>
+                    <circle cx={light.x} cy={light.y} r={light.r * 3.0} fill={light.color} opacity="0.22" />
+                    <circle cx={light.x} cy={light.y} r={light.r * 1.7} fill={light.color} opacity="0.46" />
+                    <circle cx={light.x} cy={light.y} r={light.r} fill={light.color} />
+                  </g>
+                ))}
+              </g>
+            </svg>
+          )}
+        </>
       ) : (
         <svg
           ref={svgRef}

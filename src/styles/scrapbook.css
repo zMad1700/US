@@ -380,7 +380,7 @@
 }
 
 /* Mobile & Touch Compositor Fast Path (prevents Android WebView blur/overdraw lag) */
-@media (max-width: 900px), (hover: none), (pointer: coarse) {
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
   .scrapbook-grain,
   .scrapbook-vignette {
     display: none;
@@ -437,16 +437,31 @@
   }
 
   .fairy-bulb {
-    animation: none !important;
-    box-shadow: 0 0 8px 2px rgba(255, 224, 158, 0.78);
+    animation: fairyTwinkleLite 3.2s ease-in-out infinite;
+    box-shadow:
+      0 0 8px 2px rgba(255, 224, 158, 0.85),
+      0 0 18px 4px rgba(233, 166, 187, 0.4);
   }
 
   html[data-theme='night'] .fairy-bulb {
-    box-shadow: 0 0 8px 2px rgba(124, 196, 255, 0.78);
+    box-shadow:
+      0 0 9px 3px rgba(124, 196, 255, 0.9),
+      0 0 20px 5px rgba(255, 76, 94, 0.46);
   }
 
   html[data-theme='night'] .fairy-bulb:nth-child(odd) {
-    box-shadow: 0 0 8px 2px rgba(255, 92, 108, 0.78);
+    box-shadow:
+      0 0 9px 3px rgba(255, 92, 108, 0.9),
+      0 0 20px 5px rgba(124, 196, 255, 0.44);
+  }
+
+  @keyframes fairyTwinkleLite {
+    0%, 100% {
+      opacity: 0.96;
+    }
+    50% {
+      opacity: 0.44;
+    }
   }
 
   .shooting-star-tail,

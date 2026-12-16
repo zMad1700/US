@@ -638,13 +638,14 @@ html[data-theme='night'] .album-tile-btn:hover {
 }
 
 /* Mobile & Touch Compositor Fast Path (mirrors scrapbook.css after night-theme load order) */
-@media (max-width: 900px), (hover: none), (pointer: coarse) {
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
   html[data-theme='night'] .romantic-title,
   html[data-theme='night'] .entry-gate-title,
   html[data-theme='night'] .twilight-hero-title {
     text-shadow:
-      0 0 14px rgba(255, 72, 94, 0.62),
-      0 2px 10px rgba(2, 8, 18, 0.9);
+      0 0 14px rgba(255, 220, 228, 0.52),
+      0 0 24px rgba(255, 72, 94, 0.72),
+      0 2px 12px rgba(2, 8, 18, 0.9);
   }
 
   html[data-theme='night'] .entry-gate-whisper,
@@ -660,33 +661,44 @@ html[data-theme='night'] .album-tile-btn:hover {
   }
 
   html[data-theme='night'] .fairy-bulb {
-    animation: none !important;
-    box-shadow: 0 0 8px 2px rgba(124, 196, 255, 0.78);
+    animation: fairyTwinkleLite 3.2s ease-in-out infinite;
+    box-shadow:
+      0 0 9px 3px rgba(124, 196, 255, 0.9),
+      0 0 20px 5px rgba(255, 76, 94, 0.46);
   }
 
   html[data-theme='night'] .fairy-bulb:nth-child(odd) {
-    box-shadow: 0 0 8px 2px rgba(255, 92, 108, 0.78);
+    box-shadow:
+      0 0 9px 3px rgba(255, 92, 108, 0.9),
+      0 0 20px 5px rgba(124, 196, 255, 0.44);
   }
 
   html[data-theme='night'] .velvet-card {
     background: linear-gradient(155deg, rgba(10, 22, 40, 0.93), rgba(5, 11, 22, 0.96));
-    box-shadow: var(--shadow-card);
+    box-shadow:
+      var(--shadow-card),
+      0 0 18px rgba(124, 196, 255, 0.14);
   }
 
   html[data-theme='night'] .parchment-note {
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.54);
+    box-shadow:
+      0 8px 20px rgba(0, 0, 0, 0.54),
+      0 0 16px rgba(255, 76, 94, 0.14);
   }
 
   html[data-theme='night'] .polaroid-card--album,
   html[data-theme='night'] .polaroid-card--stacked {
     box-shadow:
       4px 5px 0 -1px #101b2d,
+      0 0 16px rgba(255, 76, 94, 0.24),
       var(--shadow-polaroid);
   }
 
   html[data-theme='night'] .coverflow-card,
   html[data-theme='night'] .coverflow-card:hover,
   html[data-theme='night'] .coverflow-card.is-active {
-    box-shadow: var(--shadow-card);
+    box-shadow:
+      var(--shadow-card),
+      0 0 18px rgba(255, 76, 94, 0.22);
   }
 }

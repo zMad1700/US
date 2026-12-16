@@ -4,12 +4,14 @@ import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 const LITE_PARTICLES = [
-  { left: '12%', delay: '0s', dur: '14s', size: 4, tone: 'accent' },
-  { left: '28%', delay: '-4s', dur: '17s', size: 3, tone: 'soft' },
-  { left: '46%', delay: '-9s', dur: '15s', size: 4, tone: 'accent' },
-  { left: '65%', delay: '-2s', dur: '18s', size: 3, tone: 'soft' },
-  { left: '81%', delay: '-7s', dur: '16s', size: 4, tone: 'accent' },
-  { left: '92%', delay: '-11s', dur: '19s', size: 3, tone: 'soft' },
+  { left: '8%', delay: '-1s', dur: '13s', size: 5, tone: 'accent', kind: 'ember' },
+  { left: '19%', delay: '-6s', dur: '16s', size: 10, tone: 'accent', kind: 'heart' },
+  { left: '31%', delay: '-3s', dur: '14s', size: 4, tone: 'soft', kind: 'ember' },
+  { left: '44%', delay: '-10s', dur: '15s', size: 5, tone: 'accent', kind: 'ember' },
+  { left: '58%', delay: '-4s', dur: '17s', size: 4, tone: 'soft', kind: 'ember' },
+  { left: '70%', delay: '-8s', dur: '14s', size: 10, tone: 'soft', kind: 'heart' },
+  { left: '82%', delay: '-2s', dur: '16s', size: 5, tone: 'accent', kind: 'ember' },
+  { left: '93%', delay: '-11s', dur: '15s', size: 4, tone: 'soft', kind: 'ember' },
 ];
 
 /**
@@ -218,15 +220,17 @@ export default function AmbientParticles() {
         {LITE_PARTICLES.map((p, idx) => (
           <span
             key={idx}
-            className={`ambient-lite-dot is-${p.tone}`}
+            className={`ambient-lite-dot is-${p.tone} ${p.kind === 'heart' ? 'is-heart' : ''}`}
             style={{
               left: p.left,
-              width: `${p.size}px`,
-              height: `${p.size}px`,
+              width: p.kind === 'heart' ? undefined : `${p.size}px`,
+              height: p.kind === 'heart' ? undefined : `${p.size}px`,
               animationDelay: p.delay,
               animationDuration: p.dur,
             }}
-          />
+          >
+            {p.kind === 'heart' ? '♡' : null}
+          </span>
         ))}
       </div>
     );

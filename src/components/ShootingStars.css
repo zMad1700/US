@@ -59,3 +59,29 @@
   );
   filter: drop-shadow(0 0 6px rgba(233, 146, 224, 0.75));
 }
+
+/* Pure GPU CSS shooting-star cadence on mobile/Capacitor (zero JS timers, 60fps) */
+.shooting-star-item.is-css-glide {
+  opacity: 0;
+  animation: shootingStarCssGlide 5.2s ease-in-out infinite;
+}
+
+@keyframes shootingStarCssGlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-30deg) scaleX(0.35);
+  }
+  6% {
+    opacity: 1;
+    transform: translate3d(calc(var(--star-dx, -280px) * 0.16), calc(var(--star-dy, 160px) * 0.16), 0) rotate(-30deg) scaleX(1);
+  }
+  24% {
+    opacity: 0.92;
+    transform: translate3d(calc(var(--star-dx, -280px) * 0.8), calc(var(--star-dy, 160px) * 0.8), 0) rotate(-30deg) scaleX(0.95);
+  }
+  32%,
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--star-dx, -280px), var(--star-dy, 160px), 0) rotate(-30deg) scaleX(0.42);
+  }
+}

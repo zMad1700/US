@@ -266,7 +266,148 @@ export default function NightBackdrop() {
               decoding="async"
             />
             {!reducedMotion && !hasCustomPhoto && (
-              <div className="night-lite-heart-aura" aria-hidden="true" />
+              <>
+                <div className="night-lite-heart-aura" aria-hidden="true" />
+                <svg
+                  className="night-lite-fx-svg"
+                  viewBox="0 0 775 762"
+                  preserveAspectRatio="xMidYMax slice"
+                >
+                  <defs>
+                    <radialGradient id="liteHeartAuraGrad" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#ff5e72" stopOpacity="0.46" />
+                      <stop offset="50%" stopColor="#ff2e4c" stopOpacity="0.18" />
+                      <stop offset="100%" stopColor="#ff2e4c" stopOpacity="0" />
+                    </radialGradient>
+                    <radialGradient id="liteCoupleBacklight" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#5ec3ff" stopOpacity="0.34" />
+                      <stop offset="55%" stopColor="#ff4c64" stopOpacity="0.14" />
+                      <stop offset="100%" stopColor="#041525" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
+
+                  {/* Soft Heart Aura + Shock Wave Ring */}
+                  <circle
+                    className="night-lite-aura-circle"
+                    cx="391"
+                    cy="250"
+                    r="230"
+                    fill="url(#liteHeartAuraGrad)"
+                  />
+                  <circle
+                    className="night-lite-shock-ring"
+                    cx="391"
+                    cy="250"
+                    r="142"
+                    fill="none"
+                    stroke="rgba(255, 112, 134, 0.5)"
+                    strokeWidth="2.4"
+                  />
+
+                  {/* Shimmering Geometric Constellation Web Lines */}
+                  <g>
+                    {HEART_WEB_LINES.map((line, idx) => (
+                      <line
+                        key={idx}
+                        className={`night-lite-web-line group-${idx % 3}`}
+                        x1={line.x1}
+                        y1={line.y1}
+                        x2={line.x2}
+                        y2={line.y2}
+                        stroke="rgba(255, 168, 182, 0.68)"
+                        strokeWidth="1.35"
+                      />
+                    ))}
+                  </g>
+
+                  {/* Glowing Dual-Layer Neon Heart Perimeter */}
+                  <path
+                    d={HEART_PATH_D}
+                    fill="none"
+                    stroke="rgba(255, 76, 98, 0.3)"
+                    strokeWidth="9"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    className="night-lite-heart-filament"
+                    d={HEART_PATH_D}
+                    fill="none"
+                    stroke="#ff96a4"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Twin Starlight Comets Orbiting Exact Heart Perimeter (native SMIL GPU motion) */}
+                  <g>
+                    <circle cx="0" cy="0" r="11" fill="rgba(255, 70, 92, 0.28)" />
+                    <circle cx="0" cy="0" r="6.5" fill="rgba(255, 96, 118, 0.58)" />
+                    <circle cx="0" cy="0" r="3.2" fill="#fff2f4" />
+                    <animateMotion dur="7.5s" repeatCount="indefinite" path={HEART_PATH_D} />
+                  </g>
+                  <g>
+                    <circle cx="0" cy="0" r="10.5" fill="rgba(124, 196, 255, 0.28)" />
+                    <circle cx="0" cy="0" r="6" fill="rgba(124, 196, 255, 0.56)" />
+                    <circle cx="0" cy="0" r="3" fill="#eaf7ff" />
+                    <animateMotion
+                      dur="7.5s"
+                      begin="-3.75s"
+                      repeatCount="indefinite"
+                      path={HEART_PATH_D}
+                    />
+                  </g>
+
+                  {/* Center Rotating Constellation Core Star */}
+                  <g className="night-lite-core-star">
+                    <circle cx="391" cy="252" r="15" fill="rgba(255, 128, 148, 0.26)" />
+                    <path
+                      d="M 391 235 L 393.8 249.2 L 408 252 L 393.8 254.8 L 391 269 L 388.2 254.8 L 374 252 L 388.2 249.2 Z"
+                      fill="#fff0f3"
+                    />
+                  </g>
+
+                  {/* All 16 Glowing Constellation Vertex Flares */}
+                  <g>
+                    {HEART_VERTICES.map((v, idx) => (
+                      <g
+                        key={idx}
+                        className={`night-lite-vertex group-${idx % 4}`}
+                        transform={`translate(${v.x}, ${v.y})`}
+                      >
+                        <circle r={v.r * 2.3} fill="rgba(255, 86, 108, 0.22)" />
+                        <circle r={v.r * 1.4} fill="rgba(255, 114, 134, 0.5)" />
+                        <circle r={v.r * 0.6} fill="#fff6f8" />
+                        <line
+                          x1={-v.r * 2.3}
+                          y1="0"
+                          x2={v.r * 2.3}
+                          y2="0"
+                          stroke="rgba(255, 224, 230, 0.88)"
+                          strokeWidth="1.05"
+                        />
+                        <line
+                          x1="0"
+                          y1={-v.r * 2.3}
+                          x2="0"
+                          y2={v.r * 2.3}
+                          stroke="rgba(255, 224, 230, 0.88)"
+                          strokeWidth="1.05"
+                        />
+                      </g>
+                    ))}
+                  </g>
+
+                  {/* Moonlight Backlight Halo Behind Couple Silhouette */}
+                  <ellipse
+                    className="night-lite-couple-glow"
+                    cx="388"
+                    cy="690"
+                    rx="138"
+                    ry="70"
+                    fill="url(#liteCoupleBacklight)"
+                  />
+                </svg>
+              </>
             )}
           </>
         ) : (

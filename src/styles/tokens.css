@@ -78,7 +78,7 @@
 }
 
 /* Lightweight shadow blurs on mobile / Capacitor WebView for smooth 60fps scrolling */
-@media (max-width: 900px), (hover: none), (pointer: coarse) {
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
   :root {
     --glow-rose: 0 0 12px rgba(233, 166, 187, 0.24);
     --glow-burgundy: 0 0 14px rgba(112, 31, 54, 0.42);

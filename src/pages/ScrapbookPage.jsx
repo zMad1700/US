@@ -141,12 +141,11 @@ export default function ScrapbookPage() {
     if (!items.length) return;
     if (isLiteMode) {
       g.from(items, {
-        y: 12,
         opacity: 0,
-        duration: 0.42,
-        stagger: 0.04,
+        duration: 0.32,
+        stagger: 0.03,
         ease: 'power2.out',
-        clearProps: 'transform,opacity',
+        clearProps: 'opacity',
       });
       return;
     }
@@ -587,7 +586,19 @@ export default function ScrapbookPage() {
                     return (
                       <div
                         key={item.id}
-                        className={`scrapbook-grid-item scrapbook-col-${colIdx}`}
+                        className={`scrapbook-grid-item scrapbook-col-${colIdx} ${
+                          isLiteMode ? 'is-css-breeze' : ''
+                        }`}
+                        style={
+                          isLiteMode
+                            ? {
+                                '--sway-a': `${(globalIdx % 2 === 0 ? -1 : 1) * -1.4}deg`,
+                                '--sway-b': `${(globalIdx % 2 === 0 ? -1 : 1) * (1.8 + (globalIdx % 3) * 0.45)}deg`,
+                                animationDuration: `${(2.6 + (globalIdx % 4) * 0.4).toFixed(2)}s`,
+                                animationDelay: `${((globalIdx % 3) * 0.25).toFixed(2)}s`,
+                              }
+                            : undefined
+                        }
                       >
                         <PolaroidCard
                           src={item.src}

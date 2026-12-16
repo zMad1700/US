@@ -1,4 +1,4 @@
-const CACHE_NAME = 'our-archive-offline-v11';
+const CACHE_NAME = 'our-archive-offline-v12';
 const SHELL_URLS = [
   '/',
   '/manifest.webmanifest',

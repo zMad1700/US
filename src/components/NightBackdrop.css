@@ -141,3 +141,121 @@
     transform: translate(-50%, -50%) scale(1.06);
   }
 }
+
+.night-lite-fx-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  transform: scale(1.025);
+  transform-origin: center bottom;
+}
+
+.night-lite-aura-circle {
+  transform-origin: 391px 250px;
+  animation: nightSvgAura 3.4s ease-in-out infinite;
+}
+
+.night-lite-shock-ring {
+  transform-origin: 391px 250px;
+  animation: nightSvgShock 3.8s ease-out infinite;
+}
+
+.night-lite-core-star {
+  transform-origin: 391px 252px;
+  animation: nightSvgCoreSpin 10s ease-in-out infinite;
+}
+
+.night-lite-heart-filament {
+  animation: nightFilamentBreath 2.8s ease-in-out infinite;
+}
+
+.night-lite-web-line {
+  animation: nightShimmerOp 2.8s ease-in-out infinite;
+}
+
+.night-lite-web-line.group-1 {
+  animation-delay: -0.9s;
+}
+
+.night-lite-web-line.group-2 {
+  animation-delay: -1.8s;
+}
+
+.night-lite-vertex {
+  animation: nightShimmerOp 2.4s ease-in-out infinite;
+}
+
+.night-lite-vertex.group-1 {
+  animation-delay: -0.6s;
+}
+
+.night-lite-vertex.group-2 {
+  animation-delay: -1.2s;
+}
+
+.night-lite-vertex.group-3 {
+  animation-delay: -1.8s;
+}
+
+.night-lite-couple-glow {
+  transform-origin: 388px 690px;
+  animation: nightSvgAura 4.2s ease-in-out infinite;
+}
+
+@keyframes nightSvgAura {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes nightSvgShock {
+  0% {
+    opacity: 0.62;
+    transform: scale(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
+}
+
+@keyframes nightSvgCoreSpin {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: rotate(0deg) scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(180deg) scale(1.22);
+  }
+}
+
+@keyframes nightFilamentBreath {
+  0%,
+  100% {
+    opacity: 0.68;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes nightShimmerOp {
+  0%,
+  100% {
+    opacity: 0.24;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}

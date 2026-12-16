@@ -126,6 +126,20 @@
   }
 }
 
+.scrapbook-grid-item.is-css-breeze {
+  transform-origin: 50% -3px;
+  animation: scrapbookCssBreeze 3s ease-in-out infinite alternate;
+}
+
+@keyframes scrapbookCssBreeze {
+  0% {
+    transform: rotate(var(--sway-a, -1.4deg));
+  }
+  100% {
+    transform: rotate(var(--sway-b, 1.8deg));
+  }
+}
+
 .scrapbook-add-polaroid {
   display: block;
   width: 100%;

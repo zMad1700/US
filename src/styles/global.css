@@ -222,19 +222,38 @@ img {
 
 .ambient-lite-dot {
   position: absolute;
-  bottom: -12px;
+  bottom: -14px;
   border-radius: 50%;
-  background: rgba(245, 206, 218, 0.72);
+  background: rgba(245, 206, 218, 0.85);
+  box-shadow: 0 0 8px 2px rgba(233, 166, 187, 0.45);
   will-change: transform, opacity;
-  animation: ambientLiteFloat 16s linear infinite;
+  animation: ambientLiteFloat 15s linear infinite;
+}
+
+.ambient-lite-dot.is-heart {
+  background: transparent;
+  box-shadow: none;
+  font-size: 13px;
+  line-height: 1;
+  color: rgba(245, 206, 218, 0.82);
+  text-shadow: 0 0 8px rgba(233, 166, 187, 0.65);
 }
 
 .ambient-lite-layer.is-night .ambient-lite-dot.is-accent {
-  background: rgba(255, 118, 134, 0.78);
+  background: rgba(255, 118, 134, 0.88);
+  box-shadow: 0 0 9px 2px rgba(255, 76, 94, 0.55);
 }
 
 .ambient-lite-layer.is-night .ambient-lite-dot.is-soft {
-  background: rgba(154, 212, 255, 0.72);
+  background: rgba(154, 212, 255, 0.85);
+  box-shadow: 0 0 9px 2px rgba(124, 196, 255, 0.5);
+}
+
+.ambient-lite-layer.is-night .ambient-lite-dot.is-heart {
+  background: transparent;
+  box-shadow: none;
+  color: rgba(255, 128, 144, 0.9);
+  text-shadow: 0 0 10px rgba(255, 76, 94, 0.72);
 }
 
 @keyframes ambientLiteFloat {

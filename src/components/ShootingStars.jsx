@@ -94,7 +94,7 @@ export default function ShootingStars() {
     };
   }, [reducedMotion, isLiteMode]);
 
-  const starsToRender = isLiteMode ? TWINKLE_STARS.slice(0, 5) : TWINKLE_STARS;
+  const starsToRender = isLiteMode ? TWINKLE_STARS.slice(0, 8) : TWINKLE_STARS;
 
   return (
     <div ref={layerRef} className="shooting-stars-layer" aria-hidden="true">
@@ -112,12 +112,22 @@ export default function ShootingStars() {
         />
       ))}
 
-      {!reducedMotion && !isLiteMode &&
+      {!reducedMotion &&
         STAR_TRAJECTORIES.map((cfg) => (
           <div
             key={cfg.id}
-            className="shooting-star-item"
-            style={{ left: cfg.startX, top: cfg.startY, opacity: 0 }}
+            className={`shooting-star-item ${isLiteMode ? 'is-css-glide' : ''}`}
+            style={
+              isLiteMode
+                ? {
+                    left: cfg.startX,
+                    top: cfg.startY,
+                    '--star-dx': `${cfg.travelX}px`,
+                    '--star-dy': `${cfg.travelY}px`,
+                    animationDelay: `${cfg.delay + 0.4}s`,
+                  }
+                : { left: cfg.startX, top: cfg.startY, opacity: 0 }
+            }
           >
             <span className="shooting-star-head" />
             <span className="shooting-star-tail" />

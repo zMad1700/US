@@ -65,6 +65,14 @@ export function GlowingHeart({ size = 28, className = '' }) {
       aria-hidden="true"
     >
       <path
+        d="M20 33.5C20 33.5 4 23.4 4 12.2C4 6.8 8.3 3 13.4 3C16.6 3 18.8 4.6 20 6.8C21.2 4.6 23.4 3 26.6 3C31.7 3 36 6.8 36 12.2C36 23.4 20 33.5 20 33.5Z"
+        stroke="var(--rose-pink)"
+        strokeWidth="5.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity="0.28"
+      />
+      <path
         className="glow-heart-path"
         d="M20 33.5C20 33.5 4 23.4 4 12.2C4 6.8 8.3 3 13.4 3C16.6 3 18.8 4.6 20 6.8C21.2 4.6 23.4 3 26.6 3C31.7 3 36 6.8 36 12.2C36 23.4 20 33.5 20 33.5Z"
         stroke="var(--rose-pink)"

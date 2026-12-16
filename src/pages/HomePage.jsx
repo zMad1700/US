@@ -261,10 +261,9 @@ export default function HomePage({ tracks = [], audioState }) {
         const t = Math.max(0, Math.min(1, rawCenter / vw));
         const wireY = 12 + 64 * t * (1 - t);
         const baseTilt = polaroids[idx]?.tilt || 0;
-        const sway =
-          reducedMotion || isLiteMode
-            ? baseTilt * 0.4
-            : baseTilt * 0.55 + Math.sin(elapsed * 1.5 + idx * 0.9) * 2.1;
+        const sway = reducedMotion
+          ? baseTilt
+          : baseTilt * 0.55 + Math.sin(elapsed * 1.5 + idx * 0.9) * 2.1;
 
         if (el.dataset.cardW !== String(cardW)) {
           el.dataset.cardW = String(cardW);

@@ -3,9 +3,12 @@ import { useEffect, useState } from 'react';
 function detectLiteViewport() {
   if (typeof window === 'undefined') return false;
   if (window.Capacitor?.isNativePlatform?.() || window.Capacitor) return true;
+  if (window.innerWidth <= 900) return true;
+  const fineMouse = window.matchMedia?.('(any-hover: hover) and (any-pointer: fine)')?.matches;
+  if (fineMouse === true) return false;
   const coarse = window.matchMedia?.('(pointer: coarse)')?.matches ?? false;
   const noHover = window.matchMedia?.('(hover: none)')?.matches ?? false;
-  return coarse || noHover || window.innerWidth <= 900;
+  return coarse && noHover;
 }
 
 /**
