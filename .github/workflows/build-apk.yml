@@ -71,7 +71,7 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-37" 2>&1 | tee /tmp/sdk.log || {
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" 2>&1 | tee /tmp/sdk.log || {
             echo "::error::sdkmanager install failed: $(tail -n 20 /tmp/sdk.log | tr '\r\n' ' ' | cut -c1-2500)"
             echo "::error::available android-3x platforms: $("$SDKMANAGER" --list 2>&1 | grep -E 'platforms;android-3|build-tools;3' | tr '\r\n' ' ' | cut -c1-2500)"
             exit 1
