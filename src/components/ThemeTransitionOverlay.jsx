@@ -53,6 +53,7 @@ export default function ThemeTransitionOverlay() {
       if (switched) return;
       switched = true;
       setThemeMode(targetMode);
+      themeTransition.onSwap?.();
     };
 
     const swapAt = isLiteMode ? 0.34 : 0.44;

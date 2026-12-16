@@ -4,6 +4,20 @@ import { ArrowLeft, Home, MoonStar, Sun } from 'lucide-react';
 import { useArchive } from '../context/ArchiveContext';
 import './TopNav.css';
 
+const scrollTopInstant = () => {
+  if (typeof window === 'undefined') return;
+  const html = document.documentElement;
+  const prevBehavior = html.style.scrollBehavior;
+  html.style.scrollBehavior = 'auto';
+  window.scrollTo(0, 0);
+  html.scrollTop = 0;
+  document.body.scrollTop = 0;
+  window.requestAnimationFrame(() => {
+    window.scrollTo(0, 0);
+    html.style.scrollBehavior = prevBehavior;
+  });
+};
+
 export default function TopNav({ onReturnToGate }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -27,7 +41,14 @@ export default function TopNav({ onReturnToGate }) {
           <button
             type="button"
             className={`topnav-mode-pill ${isNightMode ? 'is-night' : ''}`}
-            onClick={(e) => toggleThemeMode(e)}
+            onClick={(e) =>
+              toggleThemeMode(e, () => {
+                if (location.pathname !== '/') {
+                  navigate('/');
+                }
+                scrollTopInstant();
+              })
+            }
             aria-pressed={isNightMode}
             aria-label={
               isNightMode ? 'Switch to Our Twilight Archive' : 'Switch to Our Midnight Archive'

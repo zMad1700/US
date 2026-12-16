@@ -365,7 +365,7 @@ export function ArchiveProvider({ children }) {
     });
   }, []);
 
-  const triggerThemeTransition = useCallback((nextMode, sourceEvent) => {
+  const triggerThemeTransition = useCallback((nextMode, sourceEvent, onSwap) => {
     const targetMode = nextMode === 'night' ? 'night' : 'twilight';
     if (targetMode === themeModeRef.current || transitionLockRef.current) return;
 
@@ -374,6 +374,7 @@ export function ArchiveProvider({ children }) {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
       setThemeModeState(targetMode);
+      onSwap?.();
       return;
     }
 
@@ -398,13 +399,14 @@ export function ArchiveProvider({ children }) {
       targetMode,
       x,
       y,
+      onSwap,
     });
   }, []);
 
   const toggleThemeMode = useCallback(
-    (sourceEvent) => {
+    (sourceEvent, onSwap) => {
       const nextMode = themeModeRef.current === 'night' ? 'twilight' : 'night';
-      triggerThemeTransition(nextMode, sourceEvent);
+      triggerThemeTransition(nextMode, sourceEvent, onSwap);
     },
     [triggerThemeTransition]
   );
