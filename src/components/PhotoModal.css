@@ -18,12 +18,30 @@
   position: relative;
   max-width: 760px;
   width: 100%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 24px;
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   gap: 24px;
   align-items: center;
   border-color: rgba(233, 166, 187, 0.35);
+  animation: photoModalEnter 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateZ(0);
+}
+
+@keyframes photoModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97) translateZ(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) translateZ(0);
+  }
 }
 
 .photo-modal-close {
@@ -180,13 +198,52 @@
 }
 
 @media (max-width: 720px) {
+  .photo-modal-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(8, 3, 6, 0.9);
+    padding:
+      max(12px, env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      max(12px, env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
+  }
+
   .photo-modal-card {
     grid-template-columns: 1fr;
-    padding: 18px;
-    gap: 16px;
-    max-height: 92vh;
-    max-height: 92dvh;
+    align-items: start;
+    padding: 15px 15px 18px;
+    gap: 12px;
+    max-height: 88vh;
+    max-height: 88dvh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .photo-modal-frame {
+    padding: 8px 8px 12px;
+  }
+
+  .photo-modal-frame img,
+  .photo-modal-frame video {
+    max-height: 41vh;
+    max-height: 41dvh;
+  }
+
+  .photo-modal-title {
+    font-size: 1.54rem;
+  }
+
+  .photo-modal-desc {
+    font-size: 0.9rem;
+    line-height: 1.48;
+  }
+
+  .photo-modal-close {
+    top: 10px;
+    right: 10px;
+    width: 42px;
+    height: 42px;
+    z-index: 10;
   }
 }

@@ -1,8 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import gsap from 'gsap';
 import { ChevronLeft, ChevronRight, Heart, Pencil, Trash2, X } from 'lucide-react';
-import { useReducedMotion } from '../hooks/useReducedMotion';
 import { ArchiveMedia, PhotoGalleryPlusBadge } from './ArchiveEditorUI';
 import './PhotoModal.css';
 
@@ -20,34 +18,34 @@ export default function PhotoModal({
 }) {
   const cardRef = useRef(null);
   const touchStartRef = useRef(null);
-  const reducedMotion = useReducedMotion();
+  const callbacksRef = useRef({ onClose, onPrev, onNext });
+  callbacksRef.current = { onClose, onPrev, onNext };
+
+  const isOpen = Boolean(item);
 
   useEffect(() => {
-    if (!item) return undefined;
+    if (!isOpen) return undefined;
 
     const handleKey = (e) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowLeft' && onPrev) onPrev();
-      if (e.key === 'ArrowRight' && onNext) onNext();
+      if (e.key === 'Escape') callbacksRef.current.onClose?.();
+      if (e.key === 'ArrowLeft') callbacksRef.current.onPrev?.();
+      if (e.key === 'ArrowRight') callbacksRef.current.onNext?.();
     };
     window.addEventListener('keydown', handleKey);
 
-    let ctx;
-    if (!reducedMotion && cardRef.current) {
-      ctx = gsap.context(() => {
-        gsap.fromTo(
-          cardRef.current,
-          { opacity: 0, scale: 0.9, y: 20 },
-          { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: 'back.out(1.4)' }
-        );
-      }, cardRef);
-    }
-
     return () => {
       window.removeEventListener('keydown', handleKey);
-      if (ctx) ctx.revert();
     };
-  }, [item, onClose, onNext, onPrev, reducedMotion]);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
 
   if (!item) return null;
 

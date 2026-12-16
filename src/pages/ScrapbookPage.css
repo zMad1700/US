@@ -207,6 +207,7 @@
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  transform: translateZ(0);
   border-radius: var(--radius-lg);
   padding: 22px 24px 26px;
   background:

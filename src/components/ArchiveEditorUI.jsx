@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ImagePlus, Music, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
 import { useArchive } from '../context/ArchiveContext';
 import PhotoModal from './PhotoModal';
@@ -353,7 +354,19 @@ export function AudioUploadField({
 }
 
 export function EditorModal({ title, onClose, children }) {
-  return (
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (document.querySelector('.photo-modal-backdrop--top')) return;
+        e.stopPropagation();
+        onClose?.();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [onClose]);
+
+  const modalNode = (
     <div className="editor-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
       <div className="editor-modal-panel" onClick={(e) => e.stopPropagation()}>
         <div className="editor-modal-head">
@@ -371,4 +384,8 @@ export function EditorModal({ title, onClose, children }) {
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined'
+    ? createPortal(modalNode, document.body)
+    : modalNode;
 }
