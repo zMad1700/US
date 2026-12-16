@@ -234,7 +234,10 @@ export default function HomePage({ tracks = [], audioState }) {
           ? baseTilt
           : baseTilt * 0.55 + Math.sin(elapsed * 1.5 + idx * 0.9) * 2.1;
 
-        el.style.width = `${cardW}px`;
+        if (el.dataset.cardW !== String(cardW)) {
+          el.dataset.cardW = String(cardW);
+          el.style.width = `${cardW}px`;
+        }
         el.style.transform = `translate3d(${(rawCenter - halfCard).toFixed(2)}px, ${(wireY + 3).toFixed(2)}px, 0) rotate(${sway.toFixed(2)}deg)`;
       });
     };
@@ -243,6 +246,7 @@ export default function HomePage({ tracks = [], audioState }) {
     if (reducedMotion) return undefined;
 
     const onTick = (_time, deltaMs) => {
+      if (document.hidden) return;
       renderPositions(Math.min(deltaMs, 50) / 1000);
     };
 

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { useArchive } from '../context/ArchiveContext';
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import ShootingStars from './ShootingStars';
 import './TwilightBackdrop.css';
@@ -94,9 +95,10 @@ export default function TwilightBackdrop() {
   const girlEyeRef = useRef(null);
   const boyEyeRef = useRef(null);
   const reducedMotion = useReducedMotion();
+  const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
-    if (reducedMotion || hasCustomPhoto || !svgRef.current) return undefined;
+    if (reducedMotion || hasCustomPhoto || isLiteMode || !svgRef.current) return undefined;
 
     const ctx = gsap.context(() => {
       // 1. Drifting painted clouds + atmospheric sunset mist wisps
@@ -230,11 +232,11 @@ export default function TwilightBackdrop() {
     }, svgRef);
 
     return () => ctx.revert();
-  }, [reducedMotion, hasCustomPhoto]);
+  }, [reducedMotion, hasCustomPhoto, isLiteMode]);
 
   return (
     <div className="twilight-global-backdrop" aria-hidden="true">
-      {hasCustomPhoto ? (
+      {hasCustomPhoto || isLiteMode ? (
         <img src={backdropSrc} alt="" className="twilight-global-img" />
       ) : (
         <svg

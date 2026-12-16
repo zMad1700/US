@@ -1,13 +1,15 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 /**
- * Velvet clip-path curtain + perspective page entrance transition.
+ * Fast GPU-only page entrance transition (zero clip-path layout repaint on mobile).
  */
 export default function PageTransition({ children }) {
   const containerRef = useRef(null);
   const reducedMotion = useReducedMotion();
+  const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
     if (reducedMotion || !containerRef.current) return undefined;
@@ -17,22 +19,20 @@ export default function PageTransition({ children }) {
         containerRef.current,
         {
           opacity: 0,
-          y: 22,
-          clipPath: 'inset(0 0 6% 0 round 12px)',
+          y: isLiteMode ? 6 : 12,
         },
         {
           opacity: 1,
           y: 0,
-          clipPath: 'inset(0 0 0% 0 round 0px)',
-          duration: 0.72,
-          ease: 'power3.out',
-          clearProps: 'transform,clipPath',
+          duration: isLiteMode ? 0.18 : 0.28,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
         }
       );
     }, containerRef);
 
     return () => ctx.revert();
-  }, [reducedMotion]);
+  }, [reducedMotion, isLiteMode]);
 
   return (
     <div ref={containerRef} className="page-shell">

@@ -1,16 +1,18 @@
 import React, { useEffect, useRef } from 'react';
 import { useArchive } from '../context/ArchiveContext';
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 /**
  * Hybrid ambient canvas:
- * - Twilight Mode: drifting rose petals, warm gold fairy dust & glowing rose hearts
- * - Night Mode: crimson constellation sparks, moonlight starlight dust & ember fireflies
+ * - Uses cheap translucent halos (no slow Canvas shadowBlur) for smooth mobile 60fps
+ * - Automatically caps particle density and pauses when tab/app is backgrounded
  */
 export default function AmbientParticles() {
   const { isNightMode } = useArchive();
   const canvasRef = useRef(null);
   const reducedMotion = useReducedMotion();
+  const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
     if (reducedMotion) return undefined;
@@ -20,6 +22,7 @@ export default function AmbientParticles() {
     if (!ctx) return undefined;
 
     let animId = 0;
+    let lastDrawTime = 0;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
     const pointer = { x: width * 0.5, y: height * 0.4, active: false };
@@ -36,9 +39,14 @@ export default function AmbientParticles() {
     };
 
     window.addEventListener('resize', handleResize);
-    window.addEventListener('pointermove', handleMove, { passive: true });
+    if (!isLiteMode) {
+      window.addEventListener('pointermove', handleMove, { passive: true });
+    }
 
-    const count = Math.min(44, Math.max(22, Math.floor(width / 36)));
+    const count = isLiteMode
+      ? 14
+      : Math.min(36, Math.max(20, Math.floor(width / 40)));
+    const frameInterval = isLiteMode ? 32 : 0;
     const particles = Array.from({ length: count }, (_, idx) => {
       const kind = isNightMode
         ? idx % 4 === 0
@@ -84,13 +92,14 @@ export default function AmbientParticles() {
       ctx.lineTo(6, 10);
       ctx.bezierCurveTo(12, 3, 6, -2, 0, 4);
       ctx.strokeStyle = isNightMode
+        ? `rgba(255, 84, 104, ${alpha * 0.35})`
+        : `rgba(233, 166, 187, ${alpha * 0.35})`;
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      ctx.strokeStyle = isNightMode
         ? `rgba(255, 84, 104, ${alpha})`
         : `rgba(233, 166, 187, ${alpha})`;
       ctx.lineWidth = 1.4;
-      ctx.shadowColor = isNightMode
-        ? 'rgba(255, 68, 88, 0.85)'
-        : 'rgba(233, 166, 187, 0.75)';
-      ctx.shadowBlur = 11;
       ctx.stroke();
       ctx.restore();
     };
@@ -101,22 +110,30 @@ export default function AmbientParticles() {
       ctx.rotate(p.angle);
       ctx.beginPath();
       ctx.ellipse(0, 0, p.size, p.size * 0.58, 0, 0, Math.PI * 2);
-      const grad = ctx.createRadialGradient(-1, -1, 1, 0, 0, p.size);
-      grad.addColorStop(0, `rgba(196, 56, 94, ${p.alpha})`);
-      grad.addColorStop(1, `rgba(112, 31, 54, ${p.alpha * 0.85})`);
-      ctx.fillStyle = grad;
+      ctx.fillStyle = `rgba(176, 48, 84, ${p.alpha * 0.9})`;
       ctx.fill();
       ctx.restore();
     };
 
-    const tick = () => {
+    const tick = (now = 0) => {
+      if (document.hidden) {
+        animId = 0;
+        return;
+      }
+
+      animId = window.requestAnimationFrame(tick);
+      if (frameInterval && now - lastDrawTime < frameInterval) {
+        return;
+      }
+      lastDrawTime = now;
+
       ctx.clearRect(0, 0, width, height);
 
       for (const p of particles) {
-        p.phase += 0.02;
+        p.phase += isLiteMode ? 0.036 : 0.02;
         p.angle += p.spin;
 
-        if (pointer.active) {
+        if (!isLiteMode && pointer.active) {
           const dx = p.x - pointer.x;
           const dy = p.y - pointer.y;
           const dist = Math.hypot(dx, dy);
@@ -126,8 +143,9 @@ export default function AmbientParticles() {
           }
         }
 
-        p.x += p.vx + Math.sin(p.phase) * 0.22;
-        p.y += p.vy;
+        const speedScale = isLiteMode ? 1.5 : 1;
+        p.x += (p.vx + Math.sin(p.phase) * 0.22) * speedScale;
+        p.y += p.vy * speedScale;
 
         if (p.y > height + 24) {
           p.y = -20;
@@ -146,7 +164,6 @@ export default function AmbientParticles() {
           drawHeart(p.x, p.y, p.size, pulse);
         } else if (p.kind === 'star') {
           const twinkle = p.alpha * (0.45 + 0.55 * Math.sin(p.phase * 2.2));
-          // Soft bloom halo around midnight starlight dust
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size * 2.6, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(124, 196, 255, ${twinkle * 0.22})`;
@@ -155,43 +172,45 @@ export default function AmbientParticles() {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(196, 232, 255, ${Math.min(1, twinkle * 1.15)})`;
-          ctx.shadowColor = 'rgba(124, 196, 255, 0.95)';
-          ctx.shadowBlur = 14;
           ctx.fill();
-          ctx.shadowBlur = 0;
         } else {
           const twinkle = p.alpha * (0.55 + 0.45 * Math.sin(p.phase * 2));
-          if (isNightMode) {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size * 2.8, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 76, 94, ${twinkle * 0.24})`;
-            ctx.fill();
-          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2);
+          ctx.fillStyle = isNightMode
+            ? `rgba(255, 76, 94, ${twinkle * 0.24})`
+            : `rgba(233, 166, 187, ${twinkle * 0.2})`;
+          ctx.fill();
+
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fillStyle = isNightMode
             ? `rgba(255, 134, 148, ${Math.min(1, twinkle * 1.15)})`
             : `rgba(245, 206, 218, ${twinkle})`;
-          ctx.shadowColor = isNightMode
-            ? 'rgba(255, 68, 86, 0.95)'
-            : 'rgba(201, 164, 106, 0.75)';
-          ctx.shadowBlur = isNightMode ? 14 : 8;
           ctx.fill();
-          ctx.shadowBlur = 0;
         }
       }
-
-      animId = window.requestAnimationFrame(tick);
     };
 
+    const handleVisibility = () => {
+      if (!document.hidden && !animId) {
+        lastDrawTime = 0;
+        animId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
     animId = window.requestAnimationFrame(tick);
 
     return () => {
-      window.cancelAnimationFrame(animId);
+      if (animId) window.cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('pointermove', handleMove);
+      if (!isLiteMode) {
+        window.removeEventListener('pointermove', handleMove);
+      }
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [reducedMotion, isNightMode]);
+  }, [reducedMotion, isNightMode, isLiteMode]);
 
   if (reducedMotion) return null;
 

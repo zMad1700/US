@@ -1,10 +1,11 @@
-const CACHE_NAME = 'our-archive-offline-v2';
+const CACHE_NAME = 'our-archive-offline-v3';
 const FALLBACK_URLS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png',
+  '/icon-maskable-512.png',
 ];
 
 self.addEventListener('install', (event) => {

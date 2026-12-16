@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { useArchive } from '../context/ArchiveContext';
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import ShootingStars from './ShootingStars';
 import './NightBackdrop.css';
@@ -76,9 +77,10 @@ export default function NightBackdrop() {
   const rootRef = useRef(null);
   const svgRef = useRef(null);
   const reducedMotion = useReducedMotion();
+  const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
-    if (reducedMotion || hasCustomPhoto || !rootRef.current) return undefined;
+    if (reducedMotion || hasCustomPhoto || isLiteMode || !rootRef.current) return undefined;
 
     const ctx = gsap.context(() => {
       // 1. Optical screen-bloom layer breathing over the red constellation heart
@@ -230,35 +232,42 @@ export default function NightBackdrop() {
     }, rootRef);
 
     return () => ctx.revert();
-  }, [reducedMotion, hasCustomPhoto]);
+  }, [reducedMotion, hasCustomPhoto, isLiteMode]);
 
   return (
     <div ref={rootRef} className="night-global-backdrop" aria-hidden="true">
       {/* Extended Midnight Sky & Stars for Widescreen Monitors */}
-      <div className="night-sky-wings">
-        {NIGHT_WINGS_STARS.map((star, idx) => (
-          <span
-            key={idx}
-            className="night-wing-star"
-            style={{
-              left: star.left,
-              top: star.top,
-              width: `${star.size}px`,
-              height: `${star.size}px`,
-              animationDelay: star.delay,
-            }}
-          />
-        ))}
-      </div>
+      {!isLiteMode && (
+        <div className="night-sky-wings">
+          {NIGHT_WINGS_STARS.map((star, idx) => (
+            <span
+              key={idx}
+              className="night-wing-star"
+              style={{
+                left: star.left,
+                top: star.top,
+                width: `${star.size}px`,
+                height: `${star.size}px`,
+                animationDelay: star.delay,
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       {/* Centered Blended Artwork & Aligned Hybrid SVG Effects */}
       <div className="night-backdrop-stage">
-        {hasCustomPhoto ? (
-          <img
-            src={backdropSrc}
-            alt=""
-            className="night-global-img is-custom"
-          />
+        {hasCustomPhoto || isLiteMode ? (
+          <>
+            <img
+              src={backdropSrc}
+              alt=""
+              className={`night-global-img ${hasCustomPhoto ? 'is-custom' : ''}`}
+            />
+            {!hasCustomPhoto && !reducedMotion && (
+              <div className="night-lite-heart-aura" aria-hidden="true" />
+            )}
+          </>
         ) : (
           <svg
             ref={svgRef}

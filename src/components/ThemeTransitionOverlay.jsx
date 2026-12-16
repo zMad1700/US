@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { Heart, MoonStar, Sparkles, Sun } from 'lucide-react';
 import { useArchive } from '../context/ArchiveContext';
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import './ThemeTransitionOverlay.css';
 
 const BURST_ANGLES = Array.from({ length: 18 }, (_, idx) => {
@@ -22,6 +23,7 @@ const BURST_ANGLES = Array.from({ length: 18 }, (_, idx) => {
  */
 export default function ThemeTransitionOverlay() {
   const { themeTransition, setThemeMode, finishThemeTransition } = useArchive();
+  const isLiteMode = usePerformanceMode();
   const rootRef = useRef(null);
   const veilRef = useRef(null);
   const ringRef = useRef(null);
@@ -30,7 +32,10 @@ export default function ThemeTransitionOverlay() {
 
   const isToNight = themeTransition?.targetMode === 'night';
 
-  const burstSparks = useMemo(() => BURST_ANGLES, []);
+  const burstSparks = useMemo(
+    () => (isLiteMode ? BURST_ANGLES.filter((_, idx) => idx % 2 === 0) : BURST_ANGLES),
+    [isLiteMode]
+  );
 
   useEffect(() => {
     if (!themeTransition || !rootRef.current) return undefined;
@@ -41,6 +46,7 @@ export default function ThemeTransitionOverlay() {
     const maxRadius = Math.ceil(
       Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) * 1.08
     );
+    const maxRingScale = Math.max(1.2, (maxRadius * 2) / 220);
 
     let switched = false;
     const applySwap = () => {
@@ -49,6 +55,7 @@ export default function ThemeTransitionOverlay() {
       setThemeMode(targetMode);
     };
 
+    const swapAt = isLiteMode ? 0.34 : 0.44;
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         onComplete: () => {
@@ -67,24 +74,23 @@ export default function ThemeTransitionOverlay() {
         {
           clipPath: `circle(${maxRadius}px at ${x}px ${y}px)`,
           opacity: 1,
-          duration: 0.48,
+          duration: swapAt,
           ease: 'power3.inOut',
         }
       )
-        // 2. Leading luminous shockwave rings expanding from the click origin
+        // 2. Leading luminous shockwave rings (GPU scale, zero layout thrash)
         .fromTo(
           ringRef.current,
           {
-            width: 24,
-            height: 24,
+            xPercent: -50,
+            yPercent: -50,
+            scale: 0.1,
             opacity: 1,
-            scale: 1,
           },
           {
-            width: maxRadius * 2,
-            height: maxRadius * 2,
+            scale: maxRingScale,
             opacity: 0,
-            duration: 0.72,
+            duration: isLiteMode ? 0.5 : 0.68,
             ease: 'power2.out',
           },
           0
@@ -92,18 +98,18 @@ export default function ThemeTransitionOverlay() {
         .fromTo(
           ring2Ref.current,
           {
-            width: 16,
-            height: 16,
+            xPercent: -50,
+            yPercent: -50,
+            scale: 0.08,
             opacity: 0.85,
           },
           {
-            width: maxRadius * 1.65,
-            height: maxRadius * 1.65,
+            scale: maxRingScale * 0.82,
             opacity: 0,
-            duration: 0.65,
+            duration: isLiteMode ? 0.45 : 0.6,
             ease: 'power2.out',
           },
-          0.06
+          0.05
         )
         // 3. Radial spark / petal burst shooting out from the toggle point
         .fromTo(
@@ -117,10 +123,10 @@ export default function ThemeTransitionOverlay() {
           {
             x: (i) => burstSparks[i].dx * burstSparks[i].dist,
             y: (i) => burstSparks[i].dy * burstSparks[i].dist,
-            scale: 1.25,
+            scale: 1.2,
             opacity: 0,
-            duration: 0.68,
-            stagger: { amount: 0.08, from: 'random' },
+            duration: isLiteMode ? 0.48 : 0.64,
+            stagger: { amount: 0.06, from: 'random' },
             ease: 'power2.out',
           },
           0.02
@@ -128,37 +134,37 @@ export default function ThemeTransitionOverlay() {
         // 4. Center celestial emblem flash while portal peaks
         .fromTo(
           emblemRef.current,
-          { scale: 0.48, opacity: 0, rotate: -14 },
+          { scale: 0.56, opacity: 0, rotate: -10 },
           {
-            scale: 1.06,
+            scale: 1.04,
             opacity: 1,
             rotate: 0,
-            duration: 0.34,
-            ease: 'back.out(1.7)',
+            duration: isLiteMode ? 0.24 : 0.32,
+            ease: 'back.out(1.6)',
           },
-          0.16
+          isLiteMode ? 0.1 : 0.14
         )
         // Swap theme cleanly right under full portal coverage
-        .call(applySwap, [], 0.48)
+        .call(applySwap, [], swapAt)
         .to(
           emblemRef.current,
           {
-            scale: 1.24,
+            scale: 1.18,
             opacity: 0,
-            duration: 0.3,
+            duration: isLiteMode ? 0.22 : 0.28,
             ease: 'power2.in',
           },
-          0.56
+          swapAt + 0.05
         )
         // 5. Smooth luminous dissolve revealing the newly transformed universe
         .to(
           veilRef.current,
           {
             opacity: 0,
-            duration: 0.44,
+            duration: isLiteMode ? 0.28 : 0.4,
             ease: 'power2.out',
           },
-          0.58
+          swapAt + 0.06
         );
     }, rootRef);
 
@@ -166,7 +172,7 @@ export default function ThemeTransitionOverlay() {
       applySwap();
       ctx.revert();
     };
-  }, [themeTransition, setThemeMode, finishThemeTransition, burstSparks]);
+  }, [themeTransition, setThemeMode, finishThemeTransition, burstSparks, isLiteMode]);
 
   if (!themeTransition) return null;
 
