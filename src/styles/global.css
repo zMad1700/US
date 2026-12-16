@@ -7,7 +7,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   background-color: var(--bg-primary);
   color: var(--vintage-cream);
   scrollbar-width: none;
@@ -27,6 +27,7 @@ body {
   font-family: var(--font-body);
   line-height: 1.65;
   overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -206,5 +207,49 @@ img {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Lightweight GPU-only ambient dots on mobile/Capacitor (replaces continuous canvas repaints) */
+.ambient-lite-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  z-index: 1;
+}
+
+.ambient-lite-dot {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50%;
+  background: rgba(245, 206, 218, 0.72);
+  will-change: transform, opacity;
+  animation: ambientLiteFloat 16s linear infinite;
+}
+
+.ambient-lite-layer.is-night .ambient-lite-dot.is-accent {
+  background: rgba(255, 118, 134, 0.78);
+}
+
+.ambient-lite-layer.is-night .ambient-lite-dot.is-soft {
+  background: rgba(154, 212, 255, 0.72);
+}
+
+@keyframes ambientLiteFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  12% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, -104vh, 0);
   }
 }

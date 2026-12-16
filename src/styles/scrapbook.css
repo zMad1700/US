@@ -381,8 +381,23 @@
 
 /* Mobile & Touch Compositor Fast Path (prevents Android WebView blur/overdraw lag) */
 @media (max-width: 900px), (hover: none), (pointer: coarse) {
-  .scrapbook-grain {
+  .scrapbook-grain,
+  .scrapbook-vignette {
     display: none;
+  }
+
+  .parchment-note {
+    clip-path: none;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.44);
+  }
+
+  .scrapbook-string-row,
+  .timeline-milestone,
+  .memory-gallery-card,
+  .letters-envelope-slot,
+  .secret-note-card {
+    contain: layout style;
   }
 
   .polaroid-card {
@@ -436,7 +451,9 @@
 
   .shooting-star-tail,
   .glow-heart-svg,
-  .countdown-glowing-heart {
+  .countdown-glowing-heart,
+  .hourglass-svg,
+  .gift-box-visual {
     filter: none !important;
   }
 

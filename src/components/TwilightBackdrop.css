@@ -4,6 +4,8 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
   background: #0c0722;
 }
 

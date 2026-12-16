@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import './ShootingStars.css';
 
@@ -23,14 +24,16 @@ const TWINKLE_STARS = [
 ];
 
 /**
- * Animated diagonal shooting stars that fire right on a 5-second cadence.
+ * Animated diagonal shooting stars that fire right on a 5-second cadence (desktop),
+ * or pure-CSS twinkling stars on mobile/Capacitor (`isLiteMode`).
  */
 export default function ShootingStars() {
   const layerRef = useRef(null);
   const reducedMotion = useReducedMotion();
+  const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
-    if (reducedMotion || !layerRef.current) return undefined;
+    if (reducedMotion || isLiteMode || !layerRef.current) return undefined;
 
     let intervalId = null;
 
@@ -89,11 +92,13 @@ export default function ShootingStars() {
       if (intervalId) window.clearInterval(intervalId);
       ctx.revert();
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, isLiteMode]);
+
+  const starsToRender = isLiteMode ? TWINKLE_STARS.slice(0, 5) : TWINKLE_STARS;
 
   return (
     <div ref={layerRef} className="shooting-stars-layer" aria-hidden="true">
-      {TWINKLE_STARS.map((star, idx) => (
+      {starsToRender.map((star, idx) => (
         <span
           key={idx}
           className="twilight-star"
@@ -107,7 +112,7 @@ export default function ShootingStars() {
         />
       ))}
 
-      {!reducedMotion &&
+      {!reducedMotion && !isLiteMode &&
         STAR_TRAJECTORIES.map((cfg) => (
           <div
             key={cfg.id}

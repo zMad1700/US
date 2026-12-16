@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 function detectLiteViewport() {
   if (typeof window === 'undefined') return false;
+  if (window.Capacitor?.isNativePlatform?.() || window.Capacitor) return true;
   const coarse = window.matchMedia?.('(pointer: coarse)')?.matches ?? false;
   const noHover = window.matchMedia?.('(hover: none)')?.matches ?? false;
   return coarse || noHover || window.innerWidth <= 900;

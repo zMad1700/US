@@ -533,16 +533,77 @@
     height: 320px;
   }
 
-  .archive-coverflow-runway {
-    min-height: 165vh;
-  }
-
-  .coverflow-viewport {
-    height: 425px;
-  }
-
   .coverflow-card {
-    width: 274px;
+    width: 268px;
+  }
+}
+
+/* Mobile / Capacitor WebView Fast Path for Home */
+.archive-coverflow-runway.is-lite-carousel {
+  min-height: auto;
+}
+
+.archive-coverflow-runway.is-lite-carousel .archive-sticky-stage {
+  position: relative;
+  top: auto;
+  min-height: auto;
+  padding: 6px 0 12px;
+  overflow: visible;
+}
+
+.archive-coverflow-runway.is-lite-carousel .coverflow-header {
+  padding: 0 18px;
+}
+
+.archive-coverflow-runway.is-lite-carousel .coverflow-viewport {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 14px;
+  max-width: none;
+  height: auto;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 20px 14px;
+  scrollbar-width: none;
+}
+
+.archive-coverflow-runway.is-lite-carousel .coverflow-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.archive-coverflow-runway.is-lite-carousel .coverflow-card {
+  position: relative;
+  flex: 0 0 min(272px, 76vw);
+  scroll-snap-align: center;
+  will-change: auto;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.archive-coverflow-runway.is-lite-carousel .coverflow-card:hover,
+.archive-coverflow-runway.is-lite-carousel .coverflow-card.is-active {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.56);
+}
+
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+  .hero-title-char {
+    will-change: auto;
+  }
+
+  .kinetic-ribbon,
+  .home-marquee-polaroid {
+    will-change: auto;
+  }
+
+  .home-polaroid-marquee {
+    touch-action: pan-y;
+  }
+
+  .home-page {
+    gap: 54px;
   }
 }
 

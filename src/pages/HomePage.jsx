@@ -20,8 +20,9 @@ import MusicPlayerWidget from '../components/MusicPlayerWidget';
 import PageTransition from '../components/PageTransition';
 import PhotoModal from '../components/PhotoModal';
 import PolaroidCard from '../components/PolaroidCard';
-import { appendTokensToAlbum, useArchive } from '../context/ArchiveContext';
+import { useArchive, appendTokensToAlbum } from '../context/ArchiveContext';
 import { useGsapScope } from '../hooks/useGsapReveal';
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import './HomePage.css';
 
@@ -111,7 +112,7 @@ export default function HomePage({ tracks = [], audioState }) {
   const heroRef = useRef(null);
   const deckCardsRef = useRef([]);
   const deckIndexRef = useRef(0);
-  const coverflowTouchRef = useRef(null);
+  const coverflowViewportRef = useRef(null);
   const marqueeTrackRef = useRef(null);
   const marqueeItemsRef = useRef([]);
   const marqueePausedRef = useRef(false);
@@ -121,18 +122,20 @@ export default function HomePage({ tracks = [], audioState }) {
 
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
+  const isLiteMode = usePerformanceMode();
 
   const selectedPolaroid =
     selectedPolaroidIdx !== null ? polaroids[selectedPolaroidIdx] || null : null;
 
-  // Position all 9 coverflow cards along a smooth 3D arc around `centerFloat` (0..8)
+  // Position all 9 coverflow cards along a smooth 3D arc on desktop (mobile uses native swipe strip)
   const layoutCoverflow = useCallback(
     (centerFloat, immediate = false) => {
+      if (isLiteMode) return;
       const cards = deckCardsRef.current;
       if (!cards.length) return;
       const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
-      const stepX = vw < 540 ? 156 : vw < 860 ? 196 : 235;
-      const stepZ = vw < 540 ? 96 : 135;
+      const stepX = vw < 860 ? 196 : 235;
+      const stepZ = 135;
 
       cards.forEach((el, idx) => {
         if (!el) return;
@@ -149,7 +152,11 @@ export default function HomePage({ tracks = [], audioState }) {
         const opacity = abs > 3.2 ? 0 : Math.max(0.28, 1 - clamped * 0.25);
         const zIndex = 20 - Math.round(abs * 4);
 
-        el.style.zIndex = String(zIndex);
+        el.dataset.zIndex = el.dataset.zIndex || '';
+        if (el.dataset.zIndex !== String(zIndex)) {
+          el.dataset.zIndex = String(zIndex);
+          el.style.zIndex = String(zIndex);
+        }
         el.style.pointerEvents = abs > 3.3 ? 'none' : 'auto';
 
         if (reducedMotion || immediate) {
@@ -180,11 +187,21 @@ export default function HomePage({ tracks = [], audioState }) {
         }
       });
     },
-    [reducedMotion]
+    [reducedMotion, isLiteMode]
   );
 
-  // Initial coverflow placement & responsive resize recalculation
+  // Initial coverflow placement & responsive resize recalculation (desktop only)
   useEffect(() => {
+    if (isLiteMode) {
+      deckCardsRef.current.forEach((el) => {
+        if (!el) return;
+        el.style.transform = '';
+        el.style.opacity = '';
+        el.style.zIndex = '';
+        el.style.pointerEvents = '';
+      });
+      return undefined;
+    }
     layoutCoverflow(deckIndexRef.current, true);
     const onResize = () => layoutCoverflow(deckIndexRef.current, true);
     window.addEventListener('resize', onResize);
@@ -193,17 +210,21 @@ export default function HomePage({ tracks = [], audioState }) {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('orientationchange', onResize);
     };
-  }, [layoutCoverflow]);
+  }, [layoutCoverflow, isLiteMode]);
 
-  // Continuous leftward clothesline glide for all Polaroids along the curved wire
+  // Continuous leftward clothesline glide (pauses off-screen and while actively scrolling on mobile)
   useEffect(() => {
     const items = marqueeItemsRef.current.slice(0, polaroids.length).filter(Boolean);
-    if (!items.length) return undefined;
+    const trackEl = marqueeTrackRef.current;
+    if (!items.length || !trackEl) return undefined;
 
     const count = polaroids.length;
     let offset = 0;
     let speedFactor = 1;
     let elapsed = 0;
+    let isVisible = true;
+    let isScrolling = false;
+    let scrollTimer = 0;
 
     const getMetrics = () => {
       const vw = window.innerWidth || 1200;
@@ -227,26 +248,61 @@ export default function HomePage({ tracks = [], audioState }) {
         const rawCenter =
           (((idx * slotStep + offset) % totalWidth) + totalWidth) % totalWidth -
           slotStep;
+        const offScreen = rawCenter + halfCard < -30 || rawCenter - halfCard > vw + 30;
+        if (offScreen) {
+          if (el.style.visibility !== 'hidden') {
+            el.style.visibility = 'hidden';
+          }
+          return;
+        }
+        if (el.style.visibility !== 'visible') {
+          el.style.visibility = 'visible';
+        }
         const t = Math.max(0, Math.min(1, rawCenter / vw));
         const wireY = 12 + 64 * t * (1 - t);
         const baseTilt = polaroids[idx]?.tilt || 0;
-        const sway = reducedMotion
-          ? baseTilt
-          : baseTilt * 0.55 + Math.sin(elapsed * 1.5 + idx * 0.9) * 2.1;
+        const sway =
+          reducedMotion || isLiteMode
+            ? baseTilt * 0.4
+            : baseTilt * 0.55 + Math.sin(elapsed * 1.5 + idx * 0.9) * 2.1;
 
         if (el.dataset.cardW !== String(cardW)) {
           el.dataset.cardW = String(cardW);
           el.style.width = `${cardW}px`;
         }
-        el.style.transform = `translate3d(${(rawCenter - halfCard).toFixed(2)}px, ${(wireY + 3).toFixed(2)}px, 0) rotate(${sway.toFixed(2)}deg)`;
+        el.style.transform = `translate3d(${(rawCenter - halfCard).toFixed(1)}px, ${(wireY + 3).toFixed(1)}px, 0) rotate(${sway.toFixed(1)}deg)`;
       });
     };
 
     renderPositions(0);
     if (reducedMotion) return undefined;
 
+    let observer = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries[0]?.isIntersecting ?? true;
+        },
+        { rootMargin: '120px 0px' }
+      );
+      observer.observe(trackEl);
+    }
+
+    const handleScrollPause = () => {
+      if (!isLiteMode) return;
+      isScrolling = true;
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        isScrolling = false;
+      }, 140);
+    };
+
+    if (isLiteMode) {
+      window.addEventListener('scroll', handleScrollPause, { passive: true });
+    }
+
     const onTick = (_time, deltaMs) => {
-      if (document.hidden) return;
+      if (document.hidden || !isVisible || isScrolling) return;
       renderPositions(Math.min(deltaMs, 50) / 1000);
     };
 
@@ -257,33 +313,23 @@ export default function HomePage({ tracks = [], audioState }) {
     return () => {
       gsap.ticker.remove(onTick);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', handleScrollPause);
+      window.clearTimeout(scrollTimer);
+      observer?.disconnect();
     };
-  }, [reducedMotion, polaroids]);
+  }, [reducedMotion, isLiteMode, polaroids]);
 
-  const handleCoverflowTouchStart = (e) => {
-    const touch = e.touches?.[0];
-    if (touch) {
-      coverflowTouchRef.current = { x: touch.clientX, y: touch.clientY };
-    }
-  };
-
-  const handleCoverflowTouchEnd = (e) => {
-    const start = coverflowTouchRef.current;
-    const touch = e.changedTouches?.[0];
-    coverflowTouchRef.current = null;
-    if (!start || !touch) return;
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      window.scrollBy({
-        top: dx < 0 ? 180 : -180,
-        behavior: 'smooth',
-      });
+  const scrollToLiteChapter = (idx) => {
+    const clamped = Math.max(0, Math.min(PREVIEW_SECTIONS.length - 1, idx));
+    setActiveChapter(clamped);
+    const card = deckCardsRef.current[clamped];
+    if (card?.scrollIntoView) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     }
   };
 
   const handleHeroPointer = (e) => {
-    if (reducedMotion || !heroRef.current) return;
+    if (reducedMotion || isLiteMode || !heroRef.current) return;
     const rect = heroRef.current.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -293,13 +339,25 @@ export default function HomePage({ tracks = [], audioState }) {
   };
 
   const resetHeroPointer = () => {
-    if (!heroRef.current) return;
+    if (isLiteMode || !heroRef.current) return;
     const content = heroRef.current.querySelector('.home-hero-content');
     if (content) content.style.transform = 'translate3d(0, 0, 0)';
   };
 
   useGsapScope(pageRef, (gsapInstance, ScrollTrigger) => {
-    // 1) HERO KINETIC ENTRANCE
+    if (isLiteMode) {
+      // Mobile / Capacitor WebView fast path: crisp initial hero fade, zero scroll-scrub listeners or clipPath repaints
+      gsapInstance.from('.home-hero-content', {
+        y: 12,
+        opacity: 0,
+        duration: 0.4,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      return;
+    }
+
+    // 1) HERO KINETIC ENTRANCE (Desktop)
     const titleChars = gsapInstance.utils.toArray('.hero-title-char');
     const heartPaths = gsapInstance.utils.toArray('.glow-heart-path');
 
@@ -465,7 +523,7 @@ export default function HomePage({ tracks = [], audioState }) {
         { scale: 2.4, opacity: 0, duration: 0.9, ease: 'power2.out' },
         '-=0.35'
       );
-  }, [layoutCoverflow]);
+  }, [layoutCoverflow, isLiteMode]);
 
   return (
     <PageTransition>
@@ -615,21 +673,25 @@ export default function HomePage({ tracks = [], audioState }) {
           </div>
         </section>
 
-        {/* STAGE 4: 3D Scroll-Driven Coverflow Memory Arc */}
-        <section className="archive-coverflow-runway" aria-label="Inside Our Archive">
+        {/* STAGE 4: 3D Scroll-Driven Coverflow Memory Arc (Desktop) / Native Horizontal Strip (Mobile) */}
+        <section
+          className={`archive-coverflow-runway ${isLiteMode ? 'is-lite-carousel' : ''}`}
+          aria-label="Inside Our Archive"
+        >
           <div className="archive-sticky-stage">
             <div className="section-intro coverflow-header">
               <span className="eyebrow-label">Chapter II • Keepsake Carousel</span>
               <h2 className="section-heading">Inside Our Archive</h2>
               <p className="page-subtitle">
-                Scroll to glide through our 3D keepsake arc, and click any card to open that chapter.
+                {isLiteMode
+                  ? 'Swipe sideways across our chapters and tap any card to open.'
+                  : 'Scroll to glide through our 3D keepsake arc, and click any card to open that chapter.'}
               </p>
             </div>
 
             <div
+              ref={coverflowViewportRef}
               className="coverflow-viewport"
-              onTouchStart={handleCoverflowTouchStart}
-              onTouchEnd={handleCoverflowTouchEnd}
             >
               {PREVIEW_SECTIONS.map((sec, idx) => {
                 const Icon = sec.icon;
@@ -654,7 +716,7 @@ export default function HomePage({ tracks = [], audioState }) {
                     aria-label={`Open ${sec.title}`}
                   >
                     <div className="coverflow-art-wrap">
-                      <img src={coverArt} alt="" loading="lazy" />
+                      <img src={coverArt} alt="" loading="lazy" decoding="async" />
                       <span className="coverflow-icon-medallion">
                         <Icon size={19} />
                       </span>
@@ -672,6 +734,41 @@ export default function HomePage({ tracks = [], audioState }) {
                 );
               })}
             </div>
+
+            {isLiteMode && (
+              <div className="coverflow-controls">
+                <button
+                  type="button"
+                  className="coverflow-nav-btn"
+                  onClick={() => scrollToLiteChapter(activeChapter - 1)}
+                  disabled={activeChapter <= 0}
+                  aria-label="Previous chapter"
+                >
+                  ‹
+                </button>
+                <div className="coverflow-dots" role="tablist" aria-label="Chapter shortcuts">
+                  {PREVIEW_SECTIONS.map((sec, idx) => (
+                    <button
+                      key={sec.to}
+                      type="button"
+                      className={`coverflow-dot ${idx === activeChapter ? 'is-active' : ''}`}
+                      onClick={() => scrollToLiteChapter(idx)}
+                      aria-label={`Jump to ${sec.title}`}
+                      aria-selected={idx === activeChapter}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="coverflow-nav-btn"
+                  onClick={() => scrollToLiteChapter(activeChapter + 1)}
+                  disabled={activeChapter >= PREVIEW_SECTIONS.length - 1}
+                  aria-label="Next chapter"
+                >
+                  ›
+                </button>
+              </div>
+            )}
           </div>
         </section>
 

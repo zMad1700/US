@@ -181,7 +181,13 @@ export function ArchiveMedia({
     return (
       <>
         {hasCachedImage ? (
-          <img src={posterUrl} alt={alt} className={className} loading={loading} />
+          <img
+            src={posterUrl}
+            alt={alt}
+            className={className}
+            loading={loading}
+            decoding="async"
+          />
         ) : (
           <video
             src={`${src}#t=0.05`}
@@ -200,7 +206,15 @@ export function ArchiveMedia({
     );
   }
 
-  return <img src={src} alt={alt} className={className} loading={loading} />;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading={loading}
+      decoding="async"
+    />
+  );
 }
 
 export function ArchiveNoticeToast() {

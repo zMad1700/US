@@ -76,3 +76,22 @@
   --shadow-polaroid: 0 20px 44px rgba(0, 0, 0, 0.78), 0 0 24px rgba(255, 68, 86, 0.22);
   --shadow-card: 0 20px 52px rgba(0, 0, 0, 0.68);
 }
+
+/* Lightweight shadow blurs on mobile / Capacitor WebView for smooth 60fps scrolling */
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+  :root {
+    --glow-rose: 0 0 12px rgba(233, 166, 187, 0.24);
+    --glow-burgundy: 0 0 14px rgba(112, 31, 54, 0.42);
+    --glow-gold: 0 0 10px rgba(201, 164, 106, 0.24);
+    --shadow-polaroid: 0 8px 18px rgba(0, 0, 0, 0.5);
+    --shadow-card: 0 10px 20px rgba(0, 0, 0, 0.46);
+  }
+
+  :root[data-theme='night'] {
+    --glow-rose: 0 0 14px rgba(255, 76, 94, 0.3);
+    --glow-burgundy: 0 0 16px rgba(181, 36, 59, 0.44);
+    --glow-gold: 0 0 12px rgba(124, 196, 255, 0.28);
+    --shadow-polaroid: 0 8px 18px rgba(0, 0, 0, 0.62);
+    --shadow-card: 0 10px 22px rgba(0, 0, 0, 0.56);
+  }
+}

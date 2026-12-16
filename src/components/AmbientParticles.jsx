@@ -3,10 +3,20 @@ import { useArchive } from '../context/ArchiveContext';
 import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
+const LITE_PARTICLES = [
+  { left: '12%', delay: '0s', dur: '14s', size: 4, tone: 'accent' },
+  { left: '28%', delay: '-4s', dur: '17s', size: 3, tone: 'soft' },
+  { left: '46%', delay: '-9s', dur: '15s', size: 4, tone: 'accent' },
+  { left: '65%', delay: '-2s', dur: '18s', size: 3, tone: 'soft' },
+  { left: '81%', delay: '-7s', dur: '16s', size: 4, tone: 'accent' },
+  { left: '92%', delay: '-11s', dur: '19s', size: 3, tone: 'soft' },
+];
+
 /**
  * Hybrid ambient canvas:
- * - Uses cheap translucent halos (no slow Canvas shadowBlur) for smooth mobile 60fps
- * - Automatically caps particle density and pauses when tab/app is backgrounded
+ * - Desktop: interactive multi-particle canvas (halos without expensive shadowBlur)
+ * - Mobile / Capacitor WebView (`isLiteMode`): zero continuous canvas repaints —
+ *   renders a few hardware-composited CSS particles so scrolling stays 60fps.
  */
 export default function AmbientParticles() {
   const { isNightMode } = useArchive();
@@ -15,14 +25,13 @@ export default function AmbientParticles() {
   const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
-    if (reducedMotion) return undefined;
+    if (reducedMotion || isLiteMode) return undefined;
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
 
     let animId = 0;
-    let lastDrawTime = 0;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
     const pointer = { x: width * 0.5, y: height * 0.4, active: false };
@@ -39,14 +48,9 @@ export default function AmbientParticles() {
     };
 
     window.addEventListener('resize', handleResize);
-    if (!isLiteMode) {
-      window.addEventListener('pointermove', handleMove, { passive: true });
-    }
+    window.addEventListener('pointermove', handleMove, { passive: true });
 
-    const count = isLiteMode
-      ? 14
-      : Math.min(36, Math.max(20, Math.floor(width / 40)));
-    const frameInterval = isLiteMode ? 32 : 0;
+    const count = Math.min(36, Math.max(20, Math.floor(width / 40)));
     const particles = Array.from({ length: count }, (_, idx) => {
       const kind = isNightMode
         ? idx % 4 === 0
@@ -115,25 +119,20 @@ export default function AmbientParticles() {
       ctx.restore();
     };
 
-    const tick = (now = 0) => {
+    const tick = () => {
       if (document.hidden) {
         animId = 0;
         return;
       }
 
       animId = window.requestAnimationFrame(tick);
-      if (frameInterval && now - lastDrawTime < frameInterval) {
-        return;
-      }
-      lastDrawTime = now;
-
       ctx.clearRect(0, 0, width, height);
 
       for (const p of particles) {
-        p.phase += isLiteMode ? 0.036 : 0.02;
+        p.phase += 0.02;
         p.angle += p.spin;
 
-        if (!isLiteMode && pointer.active) {
+        if (pointer.active) {
           const dx = p.x - pointer.x;
           const dy = p.y - pointer.y;
           const dist = Math.hypot(dx, dy);
@@ -143,9 +142,8 @@ export default function AmbientParticles() {
           }
         }
 
-        const speedScale = isLiteMode ? 1.5 : 1;
-        p.x += (p.vx + Math.sin(p.phase) * 0.22) * speedScale;
-        p.y += p.vy * speedScale;
+        p.x += p.vx + Math.sin(p.phase) * 0.22;
+        p.y += p.vy;
 
         if (p.y > height + 24) {
           p.y = -20;
@@ -194,7 +192,6 @@ export default function AmbientParticles() {
 
     const handleVisibility = () => {
       if (!document.hidden && !animId) {
-        lastDrawTime = 0;
         animId = window.requestAnimationFrame(tick);
       }
     };
@@ -205,14 +202,35 @@ export default function AmbientParticles() {
     return () => {
       if (animId) window.cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
-      if (!isLiteMode) {
-        window.removeEventListener('pointermove', handleMove);
-      }
+      window.removeEventListener('pointermove', handleMove);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [reducedMotion, isNightMode, isLiteMode]);
 
   if (reducedMotion) return null;
+
+  if (isLiteMode) {
+    return (
+      <div
+        className={`ambient-lite-layer ${isNightMode ? 'is-night' : ''}`}
+        aria-hidden="true"
+      >
+        {LITE_PARTICLES.map((p, idx) => (
+          <span
+            key={idx}
+            className={`ambient-lite-dot is-${p.tone}`}
+            style={{
+              left: p.left,
+              width: `${p.size}px`,
+              height: `${p.size}px`,
+              animationDelay: p.delay,
+              animationDuration: p.dur,
+            }}
+          />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <canvas

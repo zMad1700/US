@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,9 +14,10 @@ export default function ScrollProgressBar() {
   const barRef = useRef(null);
   const location = useLocation();
   const reducedMotion = useReducedMotion();
+  const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
-    if (reducedMotion || !barRef.current) return undefined;
+    if (reducedMotion || isLiteMode || !barRef.current) return undefined;
 
     const ctx = gsap.context(() => {
       gsap.set(barRef.current, { scaleX: 0, transformOrigin: 'left center' });
@@ -32,9 +34,9 @@ export default function ScrollProgressBar() {
     }, barRef);
 
     return () => ctx.revert();
-  }, [location.pathname, reducedMotion]);
+  }, [location.pathname, reducedMotion, isLiteMode]);
 
-  if (reducedMotion) return null;
+  if (reducedMotion || isLiteMode) return null;
 
   return (
     <div

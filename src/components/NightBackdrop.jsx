@@ -80,23 +80,21 @@ export default function NightBackdrop() {
   const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
-    if (reducedMotion || hasCustomPhoto || !rootRef.current) return undefined;
+    if (reducedMotion || hasCustomPhoto || isLiteMode || !rootRef.current) return undefined;
 
     const ctx = gsap.context(() => {
       // 1. Optical screen-bloom layer breathing over the red constellation heart (desktop)
-      if (!isLiteMode) {
-        gsap.fromTo(
-          '.night-heart-optical-bloom',
-          { opacity: 0.42 },
-          {
-            opacity: 0.92,
-            duration: 2.6,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut',
-          }
-        );
-      }
+      gsap.fromTo(
+        '.night-heart-optical-bloom',
+        { opacity: 0.42 },
+        {
+          opacity: 0.92,
+          duration: 2.6,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        }
+      );
 
       // 2. Soft crimson-coral radial aura & pulse ring around heart center
       gsap.fromTo(
@@ -259,12 +257,18 @@ export default function NightBackdrop() {
 
       {/* Centered Blended Artwork & Aligned Hybrid SVG Effects */}
       <div className="night-backdrop-stage">
-        {hasCustomPhoto ? (
-          <img
-            src={backdropSrc}
-            alt=""
-            className="night-global-img is-custom"
-          />
+        {hasCustomPhoto || isLiteMode ? (
+          <>
+            <img
+              src={backdropSrc}
+              alt=""
+              className={`night-global-img ${hasCustomPhoto ? 'is-custom' : ''}`}
+              decoding="async"
+            />
+            {!reducedMotion && !hasCustomPhoto && (
+              <div className="night-lite-heart-aura" aria-hidden="true" />
+            )}
+          </>
         ) : (
           <svg
             ref={svgRef}

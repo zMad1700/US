@@ -98,43 +98,9 @@ export default function TwilightBackdrop() {
   const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
-    if (reducedMotion || hasCustomPhoto || !svgRef.current) return undefined;
+    if (reducedMotion || hasCustomPhoto || isLiteMode || !svgRef.current) return undefined;
 
     const ctx = gsap.context(() => {
-      if (isLiteMode) {
-        gsap.utils.toArray('.cloud-mist-wisp').forEach((wisp, idx) => {
-          gsap.fromTo(
-            wisp,
-            { opacity: 0.24 },
-            {
-              opacity: 0.5,
-              duration: 5.5 + idx * 1.4,
-              repeat: -1,
-              yoyo: true,
-              ease: 'sine.inOut',
-            }
-          );
-        });
-
-        gsap.utils.toArray('.city-light-dot').forEach((dot, idx) => {
-          const cfg = CITY_LIGHTS[idx];
-          if (!cfg) return;
-          gsap.fromTo(
-            dot,
-            { opacity: 0.28 },
-            {
-              opacity: 1,
-              duration: cfg.dur,
-              delay: cfg.delay,
-              repeat: -1,
-              yoyo: true,
-              ease: 'sine.inOut',
-            }
-          );
-        });
-        return;
-      }
-
       // 1. Drifting painted clouds + atmospheric sunset mist wisps
       if (cloudLayerRef.current) {
         gsap.fromTo(
@@ -270,8 +236,13 @@ export default function TwilightBackdrop() {
 
   return (
     <div className="twilight-global-backdrop" aria-hidden="true">
-      {hasCustomPhoto ? (
-        <img src={backdropSrc} alt="" className="twilight-global-img" />
+      {hasCustomPhoto || isLiteMode ? (
+        <img
+          src={backdropSrc}
+          alt=""
+          className="twilight-global-img"
+          decoding="async"
+        />
       ) : (
         <svg
           ref={svgRef}

@@ -11,6 +11,7 @@ import PhotoModal from '../components/PhotoModal';
 import PolaroidCard from '../components/PolaroidCard';
 import { useArchive } from '../context/ArchiveContext';
 import { useGsapScope } from '../hooks/useGsapReveal';
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import './LoveStoryPage.css';
 
 const EMPTY_MILESTONE = {
@@ -29,6 +30,7 @@ export default function LoveStoryPage() {
   const milestones = archive.timeline;
 
   const scopeRef = useRef(null);
+  const isLiteMode = usePerformanceMode();
   const [activeIdx, setActiveIdx] = useState(null);
   const [editingIdx, setEditingIdx] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -45,6 +47,18 @@ export default function LoveStoryPage() {
       : null;
 
   useGsapScope(scopeRef, (gsap, ScrollTrigger) => {
+    if (isLiteMode) {
+      gsap.from('.timeline-milestone', {
+        y: 14,
+        opacity: 0,
+        duration: 0.38,
+        stagger: 0.06,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      return;
+    }
+
     gsap.from('.timeline-spine-fill', {
       scaleY: 0,
       transformOrigin: 'top center',
@@ -122,7 +136,7 @@ export default function LoveStoryPage() {
         });
       }
     });
-  }, [milestones.length]);
+  }, [milestones.length, isLiteMode]);
 
   const handleQuickPhotoSwap = (idx, token) => {
     updateArchive((prev) => ({
