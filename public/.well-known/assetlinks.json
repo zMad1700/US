@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ourarchive.scrapbook",
+      "sha256_cert_fingerprints": [
+        "8B:75:45:08:D8:CC:8D:6E:BD:C3:A2:3D:8B:97:6E:13:C6:70:2D:C3:43:B3:FC:F4:02:C4:03:16:E9:F6:F6:32"
+      ]
+    }
+  }
+]
