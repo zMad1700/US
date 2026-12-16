@@ -317,6 +317,16 @@ html[data-theme='night'] .coverflow-nav-btn:hover:not(:disabled) {
 }
 
 /* TopNav & Editor Modal */
+html[data-theme='night'] .topnav-bar {
+  background: linear-gradient(
+    180deg,
+    #02060e 0%,
+    rgba(2, 6, 14, 0.9) calc(env(safe-area-inset-top, 18px) + 28px),
+    rgba(2, 6, 14, 0.48) calc(env(safe-area-inset-top, 18px) + 52px),
+    rgba(2, 6, 14, 0) 100%
+  );
+}
+
 html[data-theme='night'] .topnav-icon-btn {
   border-color: rgba(124, 196, 255, 0.28);
   background: rgba(6, 18, 34, 0.68);

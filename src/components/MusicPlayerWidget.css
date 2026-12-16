@@ -1,11 +1,15 @@
 .music-studio-grid {
   display: grid;
-  grid-template-columns: 1.35fr 0.85fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
   gap: 24px;
   align-items: start;
+  width: 100%;
+  max-width: 100%;
 }
 
 .music-main-card {
+  width: 100%;
+  min-width: 0;
   padding: 28px;
   display: flex;
   flex-direction: column;
@@ -275,6 +279,8 @@
 
 /* Playlist */
 .music-playlist-card {
+  width: 100%;
+  min-width: 0;
   padding: 22px;
 }
 
@@ -399,7 +405,7 @@
 
 @media (max-width: 900px) {
   .music-studio-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -409,17 +415,22 @@
   }
 
   .music-vinyl-stage {
-    padding-left: 36px;
+    min-height: 190px;
+    padding-left: 22px;
   }
 
   .vinyl-disc {
-    width: 170px;
-    height: 170px;
-    margin-left: -120px;
+    width: 162px;
+    height: 162px;
+    margin-left: -102px;
   }
 
   .album-cover-frame {
-    width: 175px;
-    height: 175px;
+    width: 168px;
+    height: 168px;
+  }
+
+  .music-transport {
+    gap: 10px;
   }
 }

@@ -1,7 +1,16 @@
 .home-page {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   gap: 74px;
+}
+
+.home-page > section,
+.home-page > footer {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Transparent Hero Framing the Global Persistent Twilight Sky & Couple */
@@ -146,13 +155,11 @@
 /* Full-Width Continuous Leftward Hanging Polaroids along Curved Wire */
 .home-polaroid-marquee {
   position: relative;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100vw;
+  width: calc(100% + 68px);
+  margin: -48px -34px 0;
   height: 365px;
-  margin-top: -48px;
   z-index: 6;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .home-marquee-polaroid {
@@ -176,8 +183,9 @@
 /* STAGE 3: Full-Width Edge-to-Edge Kinetic Ribbon & Borderless Quote */
 .home-kinetic-interlude {
   position: relative;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
+  width: calc(100% + 68px);
+  margin: 0 -34px;
+  max-width: none !important;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -243,8 +251,9 @@
 .archive-coverflow-runway {
   position: relative;
   min-height: 210vh;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
+  width: calc(100% + 68px);
+  margin: 0 -34px;
+  max-width: none !important;
 }
 
 .archive-sticky-stage {
@@ -502,6 +511,16 @@
   color: var(--burgundy-deep);
 }
 
+@media (max-width: 1024px) {
+  .home-polaroid-marquee,
+  .home-kinetic-interlude,
+  .archive-coverflow-runway {
+    width: calc(100% + 44px);
+    margin-left: -22px;
+    margin-right: -22px;
+  }
+}
+
 @media (max-width: 1080px) {
   .home-hero {
     min-height: calc(100vh - 90px);
@@ -538,6 +557,16 @@
   }
 }
 
+@media (max-width: 600px) {
+  .home-polaroid-marquee,
+  .home-kinetic-interlude,
+  .archive-coverflow-runway {
+    width: calc(100% + 28px);
+    margin-left: -14px;
+    margin-right: -14px;
+  }
+}
+
 /* Mobile / Capacitor WebView Fast Path for Home */
 .archive-coverflow-runway.is-lite-carousel {
   min-height: auto;
@@ -547,8 +576,10 @@
   position: relative;
   top: auto;
   min-height: auto;
+  width: 100%;
+  box-sizing: border-box;
   padding: 6px 0 12px;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .archive-coverflow-runway.is-lite-carousel .coverflow-header {
@@ -561,7 +592,9 @@
   align-items: stretch;
   justify-content: flex-start;
   gap: 14px;
-  max-width: none;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   height: auto;
   overflow-x: auto;
   overflow-y: visible;

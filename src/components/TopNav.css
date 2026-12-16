@@ -4,9 +4,17 @@
   left: 0;
   right: 0;
   padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
-  height: calc(70px + env(safe-area-inset-top, 0px));
+  padding-bottom: 12px;
+  height: calc(78px + env(safe-area-inset-top, 0px));
   z-index: 50;
   pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #0c0722 0%,
+    rgba(12, 7, 34, 0.88) calc(env(safe-area-inset-top, 18px) + 28px),
+    rgba(12, 7, 34, 0.45) calc(env(safe-area-inset-top, 18px) + 52px),
+    rgba(12, 7, 34, 0) 100%
+  );
 }
 
 .topnav-inner {
