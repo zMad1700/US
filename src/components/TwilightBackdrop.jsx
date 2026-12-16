@@ -98,9 +98,43 @@ export default function TwilightBackdrop() {
   const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
-    if (reducedMotion || hasCustomPhoto || isLiteMode || !svgRef.current) return undefined;
+    if (reducedMotion || hasCustomPhoto || !svgRef.current) return undefined;
 
     const ctx = gsap.context(() => {
+      if (isLiteMode) {
+        gsap.utils.toArray('.cloud-mist-wisp').forEach((wisp, idx) => {
+          gsap.fromTo(
+            wisp,
+            { opacity: 0.24 },
+            {
+              opacity: 0.5,
+              duration: 5.5 + idx * 1.4,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut',
+            }
+          );
+        });
+
+        gsap.utils.toArray('.city-light-dot').forEach((dot, idx) => {
+          const cfg = CITY_LIGHTS[idx];
+          if (!cfg) return;
+          gsap.fromTo(
+            dot,
+            { opacity: 0.28 },
+            {
+              opacity: 1,
+              duration: cfg.dur,
+              delay: cfg.delay,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut',
+            }
+          );
+        });
+        return;
+      }
+
       // 1. Drifting painted clouds + atmospheric sunset mist wisps
       if (cloudLayerRef.current) {
         gsap.fromTo(
@@ -236,7 +270,7 @@ export default function TwilightBackdrop() {
 
   return (
     <div className="twilight-global-backdrop" aria-hidden="true">
-      {hasCustomPhoto || isLiteMode ? (
+      {hasCustomPhoto ? (
         <img src={backdropSrc} alt="" className="twilight-global-img" />
       ) : (
         <svg
@@ -246,80 +280,94 @@ export default function TwilightBackdrop() {
           preserveAspectRatio="xMidYMax slice"
         >
         <defs>
-          <filter id="maskFeather">
-            <feGaussianBlur stdDeviation="10" />
-          </filter>
-          <filter id="cloudFeather">
-            <feGaussianBlur stdDeviation="24" />
-          </filter>
-          <filter id="cityLightGlow" x="-120%" y="-120%" width="340%" height="340%">
-            <feGaussianBlur stdDeviation="3.2" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
+          <radialGradient id="twilightLiteGlowWarm" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#ffbfa8" stopOpacity="0.48" />
+            <stop offset="55%" stopColor="#f48b94" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="#f48b94" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="twilightLiteGlowRose" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#e58ca8" stopOpacity="0.34" />
+            <stop offset="60%" stopColor="#9a5388" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#9a5388" stopOpacity="0" />
+          </radialGradient>
+          {!isLiteMode && (
+            <>
+              <filter id="maskFeather">
+                <feGaussianBlur stdDeviation="10" />
+              </filter>
+              <filter id="cloudFeather">
+                <feGaussianBlur stdDeviation="24" />
+              </filter>
+              <filter id="cityLightGlow" x="-120%" y="-120%" width="340%" height="340%">
+                <feGaussianBlur stdDeviation="3.2" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
 
-          {/* Cloud band mask carefully carved around the couple */}
-          <mask id="cloudsDriftMask">
-            <rect width="1344" height="756" fill="black" />
-            <g filter="url(#cloudFeather)" fill="white">
-              <ellipse cx="230" cy="375" rx="260" ry="95" />
-              <ellipse cx="1110" cy="365" rx="260" ry="100" />
-              <ellipse cx="675" cy="335" rx="220" ry="60" />
-            </g>
-            {/* Keep couple heads untouched */}
-            <g filter="url(#maskFeather)" fill="black">
-              <ellipse cx="595" cy="455" rx="75" ry="65" />
-              <ellipse cx="760" cy="445" rx="75" ry="68" />
-            </g>
-          </mask>
+              {/* Cloud band mask carefully carved around the couple */}
+              <mask id="cloudsDriftMask">
+                <rect width="1344" height="756" fill="black" />
+                <g filter="url(#cloudFeather)" fill="white">
+                  <ellipse cx="230" cy="375" rx="260" ry="95" />
+                  <ellipse cx="1110" cy="365" rx="260" ry="100" />
+                  <ellipse cx="675" cy="335" rx="220" ry="60" />
+                </g>
+                {/* Keep couple heads untouched */}
+                <g filter="url(#maskFeather)" fill="black">
+                  <ellipse cx="595" cy="455" rx="75" ry="65" />
+                  <ellipse cx="760" cy="445" rx="75" ry="68" />
+                </g>
+              </mask>
 
-          {/* Girl & Boy breathing masks */}
-          <mask id="girlBodyMask">
-            <rect width="1344" height="756" fill="black" />
-            <g filter="url(#maskFeather)" fill="white">
-              <ellipse cx="582" cy="548" rx="95" ry="135" />
-            </g>
-          </mask>
-          <mask id="boyBodyMask">
-            <rect width="1344" height="756" fill="black" />
-            <g filter="url(#maskFeather)" fill="white">
-              <ellipse cx="770" cy="542" rx="96" ry="145" />
-            </g>
-          </mask>
+              {/* Girl & Boy breathing masks */}
+              <mask id="girlBodyMask">
+                <rect width="1344" height="756" fill="black" />
+                <g filter="url(#maskFeather)" fill="white">
+                  <ellipse cx="582" cy="548" rx="95" ry="135" />
+                </g>
+              </mask>
+              <mask id="boyBodyMask">
+                <rect width="1344" height="756" fill="black" />
+                <g filter="url(#maskFeather)" fill="white">
+                  <ellipse cx="770" cy="542" rx="96" ry="145" />
+                </g>
+              </mask>
 
-          {/* Hair ripple masks */}
-          <mask id="girlHairMask">
-            <rect width="1344" height="756" fill="black" />
-            <g filter="url(#maskFeather)" fill="white">
-              <ellipse cx="524" cy="516" rx="74" ry="72" transform="rotate(-16 524 516)" />
-              <ellipse cx="574" cy="462" rx="30" ry="40" />
-            </g>
-          </mask>
-          <mask id="boyHairMask">
-            <rect width="1344" height="756" fill="black" />
-            <g filter="url(#maskFeather)" fill="white">
-              <ellipse cx="772" cy="430" rx="52" ry="36" />
-            </g>
-          </mask>
+              {/* Hair ripple masks */}
+              <mask id="girlHairMask">
+                <rect width="1344" height="756" fill="black" />
+                <g filter="url(#maskFeather)" fill="white">
+                  <ellipse cx="524" cy="516" rx="74" ry="72" transform="rotate(-16 524 516)" />
+                  <ellipse cx="574" cy="462" rx="30" ry="40" />
+                </g>
+              </mask>
+              <mask id="boyHairMask">
+                <rect width="1344" height="756" fill="black" />
+                <g filter="url(#maskFeather)" fill="white">
+                  <ellipse cx="772" cy="430" rx="52" ry="36" />
+                </g>
+              </mask>
 
-          <filter id="girlHairWind" x="-25%" y="-25%" width="150%" height="150%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.016 0.03" numOctaves="2" seed="4" result="noise" />
-            <feOffset ref={girlOffsetRef} in="noise" dx="0" dy="0" result="shiftedNoise" />
-            <feDisplacementMap ref={girlDispRef} in="SourceGraphic" in2="shiftedNoise" scale="4" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-          <filter id="boyHairWind" x="-25%" y="-25%" width="150%" height="150%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.02 0.034" numOctaves="2" seed="9" result="noise" />
-            <feOffset ref={boyOffsetRef} in="noise" dx="0" dy="0" result="shiftedNoise" />
-            <feDisplacementMap ref={boyDispRef} in="SourceGraphic" in2="shiftedNoise" scale="3" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
+              <filter id="girlHairWind" x="-25%" y="-25%" width="150%" height="150%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.016 0.03" numOctaves="2" seed="4" result="noise" />
+                <feOffset ref={girlOffsetRef} in="noise" dx="0" dy="0" result="shiftedNoise" />
+                <feDisplacementMap ref={girlDispRef} in="SourceGraphic" in2="shiftedNoise" scale="4" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+              <filter id="boyHairWind" x="-25%" y="-25%" width="150%" height="150%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.02 0.034" numOctaves="2" seed="9" result="noise" />
+                <feOffset ref={boyOffsetRef} in="noise" dx="0" dy="0" result="shiftedNoise" />
+                <feDisplacementMap ref={boyDispRef} in="SourceGraphic" in2="shiftedNoise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
 
-          {/* Hidden road motion paths aligned to painted avenues */}
-          <path id="roadLeftAvenue" d="M442,542 Q408,582 365,646" fill="none" />
-          <path id="roadLeftCross" d="M75,582 Q235,570 422,562" fill="none" />
-          <path id="roadRightBlvd" d="M835,556 Q995,568 1190,594" fill="none" />
-          <path id="roadRightDiag" d="M920,545 Q1005,580 1085,632" fill="none" />
+              {/* Hidden road motion paths aligned to painted avenues */}
+              <path id="roadLeftAvenue" d="M442,542 Q408,582 365,646" fill="none" />
+              <path id="roadLeftCross" d="M75,582 Q235,570 422,562" fill="none" />
+              <path id="roadRightBlvd" d="M835,556 Q995,568 1190,594" fill="none" />
+              <path id="roadRightDiag" d="M920,545 Q1005,580 1085,632" fill="none" />
+            </>
+          )}
         </defs>
 
         {/* 1. Base Twilight Artwork */}
@@ -332,7 +380,25 @@ export default function TwilightBackdrop() {
           preserveAspectRatio="none"
         />
 
-        {!reducedMotion && (
+        {!reducedMotion && isLiteMode && (
+          <>
+            {/* Mobile-optimized sunset mist & city light bokeh (zero SVG filter blur) */}
+            <ellipse className="cloud-mist-wisp" cx="420" cy="365" rx="280" ry="72" fill="url(#twilightLiteGlowWarm)" />
+            <ellipse className="cloud-mist-wisp" cx="920" cy="360" rx="280" ry="72" fill="url(#twilightLiteGlowRose)" />
+            <ellipse className="cloud-mist-wisp" cx="672" cy="405" rx="240" ry="90" fill="url(#twilightLiteGlowWarm)" />
+            <g>
+              {CITY_LIGHTS.map((light, idx) => (
+                <g key={idx} className="city-light-dot">
+                  <circle cx={light.x} cy={light.y} r={light.r * 3.1} fill={light.color} opacity="0.22" />
+                  <circle cx={light.x} cy={light.y} r={light.r * 1.7} fill={light.color} opacity="0.45" />
+                  <circle cx={light.x} cy={light.y} r={light.r} fill={light.color} />
+                </g>
+              ))}
+            </g>
+          </>
+        )}
+
+        {!reducedMotion && !isLiteMode && (
           <>
             {/* 2. Drifting Sunlit Cloud Layer + Soft Dusk Mist */}
             <g mask="url(#cloudsDriftMask)">

@@ -91,29 +91,29 @@ export default function PhotoModal({
           <X size={20} />
         </button>
 
-        {hasNavigation && onPrev && (
-          <button
-            type="button"
-            className="photo-modal-nav photo-modal-nav--prev"
-            onClick={onPrev}
-            aria-label="Previous photo"
-          >
-            <ChevronLeft size={22} />
-          </button>
-        )}
-
-        {hasNavigation && onNext && (
-          <button
-            type="button"
-            className="photo-modal-nav photo-modal-nav--next"
-            onClick={onNext}
-            aria-label="Next photo"
-          >
-            <ChevronRight size={22} />
-          </button>
-        )}
-
         <div className="photo-modal-frame">
+          {hasNavigation && onPrev && (
+            <button
+              type="button"
+              className="photo-modal-nav photo-modal-nav--prev"
+              onClick={onPrev}
+              aria-label="Previous photo"
+            >
+              <ChevronLeft size={22} />
+            </button>
+          )}
+
+          {hasNavigation && onNext && (
+            <button
+              type="button"
+              className="photo-modal-nav photo-modal-nav--next"
+              onClick={onNext}
+              aria-label="Next photo"
+            >
+              <ChevronRight size={22} />
+            </button>
+          )}
+
           <div className="photo-modal-img-box">
             <ArchiveMedia
               src={item.src}

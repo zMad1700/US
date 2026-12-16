@@ -80,21 +80,23 @@ export default function NightBackdrop() {
   const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
-    if (reducedMotion || hasCustomPhoto || isLiteMode || !rootRef.current) return undefined;
+    if (reducedMotion || hasCustomPhoto || !rootRef.current) return undefined;
 
     const ctx = gsap.context(() => {
-      // 1. Optical screen-bloom layer breathing over the red constellation heart
-      gsap.fromTo(
-        '.night-heart-optical-bloom',
-        { opacity: 0.42 },
-        {
-          opacity: 0.92,
-          duration: 2.6,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        }
-      );
+      // 1. Optical screen-bloom layer breathing over the red constellation heart (desktop)
+      if (!isLiteMode) {
+        gsap.fromTo(
+          '.night-heart-optical-bloom',
+          { opacity: 0.42 },
+          {
+            opacity: 0.92,
+            duration: 2.6,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          }
+        );
+      }
 
       // 2. Soft crimson-coral radial aura & pulse ring around heart center
       gsap.fromTo(
@@ -257,17 +259,12 @@ export default function NightBackdrop() {
 
       {/* Centered Blended Artwork & Aligned Hybrid SVG Effects */}
       <div className="night-backdrop-stage">
-        {hasCustomPhoto || isLiteMode ? (
-          <>
-            <img
-              src={backdropSrc}
-              alt=""
-              className={`night-global-img ${hasCustomPhoto ? 'is-custom' : ''}`}
-            />
-            {!hasCustomPhoto && !reducedMotion && (
-              <div className="night-lite-heart-aura" aria-hidden="true" />
-            )}
-          </>
+        {hasCustomPhoto ? (
+          <img
+            src={backdropSrc}
+            alt=""
+            className="night-global-img is-custom"
+          />
         ) : (
           <svg
             ref={svgRef}
@@ -276,47 +273,51 @@ export default function NightBackdrop() {
             preserveAspectRatio="xMidYMax slice"
           >
             <defs>
-              <filter id="nightHeartOpticalBloom" x="-25%" y="-25%" width="150%" height="150%">
-                <feGaussianBlur stdDeviation="8.5" />
-              </filter>
+              {!isLiteMode && (
+                <>
+                  <filter id="nightHeartOpticalBloom" x="-25%" y="-25%" width="150%" height="150%">
+                    <feGaussianBlur stdDeviation="8.5" />
+                  </filter>
 
-              <filter id="nightNeonGlow" x="-60%" y="-60%" width="220%" height="220%">
-                <feGaussianBlur stdDeviation="4.5" result="blur1" />
-                <feGaussianBlur stdDeviation="10" result="blur2" />
-                <feMerge>
-                  <feMergeNode in="blur2" />
-                  <feMergeNode in="blur1" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
+                  <filter id="nightNeonGlow" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="4.5" result="blur1" />
+                    <feGaussianBlur stdDeviation="10" result="blur2" />
+                    <feMerge>
+                      <feMergeNode in="blur2" />
+                      <feMergeNode in="blur1" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
 
-              <filter id="nightSoftMaskBlur">
-                <feGaussianBlur stdDeviation="24" />
-              </filter>
+                  <filter id="nightSoftMaskBlur">
+                    <feGaussianBlur stdDeviation="24" />
+                  </filter>
+
+                  <mask id="nightHeartBloomMask">
+                    <rect width="775" height="762" fill="black" />
+                    <ellipse
+                      cx="391"
+                      cy="248"
+                      rx="210"
+                      ry="185"
+                      fill="white"
+                      filter="url(#nightSoftMaskBlur)"
+                    />
+                  </mask>
+                </>
+              )}
 
               <radialGradient id="heartCenterAuraGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#ff5e72" stopOpacity="0.46" />
-                <stop offset="48%" stopColor="#ff2e4c" stopOpacity="0.18" />
+                <stop offset="0%" stopColor="#ff5e72" stopOpacity="0.48" />
+                <stop offset="48%" stopColor="#ff2e4c" stopOpacity="0.2" />
                 <stop offset="100%" stopColor="#ff2e4c" stopOpacity="0" />
               </radialGradient>
 
               <radialGradient id="coupleBacklightGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#5ec3ff" stopOpacity="0.32" />
-                <stop offset="52%" stopColor="#ff4c64" stopOpacity="0.12" />
+                <stop offset="0%" stopColor="#5ec3ff" stopOpacity="0.34" />
+                <stop offset="52%" stopColor="#ff4c64" stopOpacity="0.14" />
                 <stop offset="100%" stopColor="#041525" stopOpacity="0" />
               </radialGradient>
-
-              <mask id="nightHeartBloomMask">
-                <rect width="775" height="762" fill="black" />
-                <ellipse
-                  cx="391"
-                  cy="248"
-                  rx="210"
-                  ry="185"
-                  fill="white"
-                  filter="url(#nightSoftMaskBlur)"
-                />
-              </mask>
 
               <path id="constellationHeartPath" d={HEART_PATH_D} fill="none" />
             </defs>
@@ -333,31 +334,33 @@ export default function NightBackdrop() {
 
             {!reducedMotion && (
               <>
-                {/* 2. Optical Screen-Blended Bloom Copy of the Red Constellation Heart */}
-                <g
-                  mask="url(#nightHeartBloomMask)"
-                  className="night-heart-optical-bloom"
-                  style={{ mixBlendMode: 'screen' }}
-                >
-                  <image
-                    href={backdropSrc}
-                    x="0"
-                    y="0"
-                    width="775"
-                    height="762"
-                    preserveAspectRatio="none"
-                    filter="url(#nightHeartOpticalBloom)"
-                  />
-                </g>
+                {/* 2. Desktop Optical Screen-Blended Bloom Copy (skipped on mobile to avoid slow blur) */}
+                {!isLiteMode && (
+                  <g
+                    mask="url(#nightHeartBloomMask)"
+                    className="night-heart-optical-bloom"
+                    style={{ mixBlendMode: 'screen' }}
+                  >
+                    <image
+                      href={backdropSrc}
+                      x="0"
+                      y="0"
+                      width="775"
+                      height="762"
+                      preserveAspectRatio="none"
+                      filter="url(#nightHeartOpticalBloom)"
+                    />
+                  </g>
+                )}
 
-                {/* 3. Ambient Crimson Heart Aura + Expanding Pulse Wave */}
+                {/* 3. Ambient Crimson Heart Aura + Expanding Pulse Wave (fast GPU gradient on all devices) */}
                 <circle
                   className="night-heart-aura"
                   cx="391"
                   cy="250"
-                  r="225"
+                  r="235"
                   fill="url(#heartCenterAuraGrad)"
-                  style={{ mixBlendMode: 'screen' }}
+                  style={isLiteMode ? undefined : { mixBlendMode: 'screen' }}
                 />
                 <circle
                   className="night-heart-shock-ring"
@@ -365,12 +368,12 @@ export default function NightBackdrop() {
                   cy="250"
                   r="145"
                   fill="none"
-                  stroke="rgba(255, 92, 114, 0.35)"
-                  strokeWidth="1.5"
+                  stroke="rgba(255, 102, 124, 0.44)"
+                  strokeWidth="2.2"
                 />
 
                 {/* 4. Shimmering Internal Geometric Web Lines */}
-                <g filter="url(#nightNeonGlow)">
+                <g filter={isLiteMode ? undefined : 'url(#nightNeonGlow)'}>
                   {HEART_WEB_LINES.map((line, idx) => (
                     <line
                       key={idx}
@@ -379,68 +382,79 @@ export default function NightBackdrop() {
                       y1={line.y1}
                       x2={line.x2}
                       y2={line.y2}
-                      stroke="rgba(255, 168, 182, 0.68)"
-                      strokeWidth="1.15"
+                      stroke="rgba(255, 168, 182, 0.72)"
+                      strokeWidth={isLiteMode ? '1.35' : '1.15'}
                     />
                   ))}
                 </g>
 
-                {/* 5. Travelling Energy Filament Along Heart Contour */}
+                {/* 5. Travelling Energy Filament Along Heart Contour (layered halo for mobile + glow on desktop) */}
+                <path
+                  d={HEART_PATH_D}
+                  fill="none"
+                  stroke="rgba(255, 86, 108, 0.28)"
+                  strokeWidth="7"
+                  strokeLinejoin="round"
+                />
                 <path
                   className="heart-energy-trace"
                   d={HEART_PATH_D}
                   fill="none"
-                  stroke="#ff8a99"
-                  strokeWidth="2.4"
+                  stroke="#ff96a4"
+                  strokeWidth="2.6"
                   strokeLinecap="round"
-                  filter="url(#nightNeonGlow)"
-                  opacity="0.9"
+                  filter={isLiteMode ? undefined : 'url(#nightNeonGlow)'}
+                  opacity="0.95"
                 />
 
                 {/* 6. Twin Orbiting Starlight Comets on the Heart Path */}
-                <g id="heart-comet-crimson" filter="url(#nightNeonGlow)">
-                  <circle cx="0" cy="0" r="8" fill="rgba(255, 70, 92, 0.45)" />
+                <g id="heart-comet-crimson" filter={isLiteMode ? undefined : 'url(#nightNeonGlow)'}>
+                  <circle cx="0" cy="0" r="12" fill="rgba(255, 70, 92, 0.24)" />
+                  <circle cx="0" cy="0" r="7" fill="rgba(255, 92, 114, 0.48)" />
                   <circle cx="0" cy="0" r="3.4" fill="#fff0f2" />
                 </g>
-                <g id="heart-comet-ice" filter="url(#nightNeonGlow)">
-                  <circle cx="0" cy="0" r="7.5" fill="rgba(124, 196, 255, 0.45)" />
+                <g id="heart-comet-ice" filter={isLiteMode ? undefined : 'url(#nightNeonGlow)'}>
+                  <circle cx="0" cy="0" r="11" fill="rgba(124, 196, 255, 0.24)" />
+                  <circle cx="0" cy="0" r="6.5" fill="rgba(124, 196, 255, 0.48)" />
                   <circle cx="0" cy="0" r="3" fill="#e6f5ff" />
                 </g>
 
                 {/* 7. Center Constellation Core Star Flare */}
-                <g className="heart-core-star" filter="url(#nightNeonGlow)">
+                <g className="heart-core-star" filter={isLiteMode ? undefined : 'url(#nightNeonGlow)'}>
+                  <circle cx="391" cy="252" r="14" fill="rgba(255, 128, 148, 0.22)" />
                   <path
                     d="M 391 236 L 393.5 249.5 L 407 252 L 393.5 254.5 L 391 268 L 388.5 254.5 L 375 252 L 388.5 249.5 Z"
                     fill="#ffeef1"
-                    opacity="0.92"
+                    opacity="0.95"
                   />
                 </g>
 
                 {/* 8. Twinkling Cross-Flare Star Vertices */}
-                <g filter="url(#nightNeonGlow)">
+                <g filter={isLiteMode ? undefined : 'url(#nightNeonGlow)'}>
                   {HEART_VERTICES.map((v, idx) => (
                     <g
                       key={idx}
                       className="heart-vertex-flare"
                       transform={`translate(${v.x}, ${v.y})`}
                     >
-                      <circle r={v.r * 1.45} fill="rgba(255, 92, 114, 0.42)" />
-                      <circle r={v.r * 0.55} fill="#fff5f7" />
+                      <circle r={v.r * 2.2} fill="rgba(255, 86, 108, 0.2)" />
+                      <circle r={v.r * 1.35} fill="rgba(255, 110, 130, 0.48)" />
+                      <circle r={v.r * 0.58} fill="#fff5f7" />
                       <line
-                        x1={-v.r * 2.1}
+                        x1={-v.r * 2.2}
                         y1="0"
-                        x2={v.r * 2.1}
+                        x2={v.r * 2.2}
                         y2="0"
-                        stroke="rgba(255, 224, 230, 0.78)"
-                        strokeWidth="0.9"
+                        stroke="rgba(255, 224, 230, 0.85)"
+                        strokeWidth="1"
                       />
                       <line
                         x1="0"
-                        y1={-v.r * 2.1}
+                        y1={-v.r * 2.2}
                         x2="0"
-                        y2={v.r * 2.1}
-                        stroke="rgba(255, 224, 230, 0.78)"
-                        strokeWidth="0.9"
+                        y2={v.r * 2.2}
+                        stroke="rgba(255, 224, 230, 0.85)"
+                        strokeWidth="1"
                       />
                     </g>
                   ))}
@@ -454,7 +468,7 @@ export default function NightBackdrop() {
                   rx="135"
                   ry="68"
                   fill="url(#coupleBacklightGrad)"
-                  style={{ mixBlendMode: 'screen' }}
+                  style={isLiteMode ? undefined : { mixBlendMode: 'screen' }}
                 />
               </>
             )}

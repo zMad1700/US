@@ -1,4 +1,4 @@
-const CACHE_NAME = 'our-archive-offline-v4';
+const CACHE_NAME = 'our-archive-offline-v5';
 const FALLBACK_URLS = [
   '/',
   '/index.html',

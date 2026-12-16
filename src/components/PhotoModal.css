@@ -221,7 +221,30 @@
   }
 
   .photo-modal-frame {
+    position: relative;
     padding: 8px 8px 12px;
+  }
+
+  .photo-modal-img-box {
+    min-height: 168px;
+    background: #140a0f;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    border-radius: 2px;
+  }
+
+  .photo-modal-nav {
+    width: 36px;
+    height: 36px;
+  }
+
+  .photo-modal-nav--prev {
+    left: 14px;
+  }
+
+  .photo-modal-nav--next {
+    right: 14px;
   }
 
   .photo-modal-frame img,
