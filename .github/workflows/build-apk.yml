@@ -28,7 +28,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
@@ -36,8 +36,15 @@ jobs:
       - name: Build offline web bundle
         run: npm run build
 
-      - name: Copy bundle into Capacitor Android
-        run: npx cap copy android
+      - name: Sync offline bundle into Capacitor Android
+        env:
+          CAP_TELEMETRY_DISABLED: '1'
+        run: |
+          set -o pipefail
+          npx cap sync android 2>&1 | tee /tmp/cap-sync.log || {
+            echo "::error::$(tail -n 30 /tmp/cap-sync.log | tr '\r\n' ' ' | cut -c1-3500)"
+            exit 1
+          }
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -54,18 +61,28 @@ jobs:
       - name: Generate CI signing keystore and build signed offline APK
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/our-archive-ci.jks
-          KEYSTORE_PASSWORD: ${{ github.run_id }}OurArchive!
+          KEYSTORE_PASSWORD: ${{ github.run_id }}_OurArchiveKey
           KEY_ALIAS: ourarchive
-          KEY_PASSWORD: ${{ github.run_id }}OurArchive!
+          KEY_PASSWORD: ${{ github.run_id }}_OurArchiveKey
         run: |
+          set -o pipefail
           keytool -genkeypair -v -keystore "$KEYSTORE_FILE" \
             -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
             -keypass "$KEY_PASSWORD" -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Our Archive, OU=Scrapbook, O=Our Archive, L=Web, S=Web, C=US"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/gradle-build.log || {
+            echo "::error::$(grep -iE 'error|exception|failed|could not|missing|fatal' /tmp/gradle-build.log | tail -n 20 | tr '\r\n' ' ' | cut -c1-3500)"
+            echo "::error::TAIL: $(tail -n 30 /tmp/gradle-build.log | tr '\r\n' ' ' | cut -c1-3500)"
+            exit 1
+          }
           cd ..
+          if [ ! -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            echo "::error::Signed APK missing; outputs: $(ls -la android/app/build/outputs/apk/release/ 2>&1 | tr '\r\n' ' ')"
+            exit 1
+          fi
           cp android/app/build/outputs/apk/release/app-release.apk Our-Archive-Offline.apk
           ls -lh Our-Archive-Offline.apk
 
