@@ -5,8 +5,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px));
   text-align: center;
+  overflow-y: auto;
 }
 
 .entry-gate-backdrop-blur {
@@ -23,7 +24,7 @@
 .entry-gate-center {
   position: relative;
   z-index: 2;
-  max-width: 600px;
+  max-width: 860px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -38,10 +39,12 @@
 .entry-gate-title {
   margin: 0;
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 14px;
   font-family: 'Dancing Script', var(--font-script);
-  font-size: clamp(3.4rem, 7vw, 5.2rem);
+  font-size: clamp(2.4rem, 7.6vw, 4.9rem);
   line-height: 1.05;
   color: #fff5f9;
   text-shadow:
@@ -138,4 +141,43 @@
   box-shadow:
     0 12px 30px rgba(10, 4, 20, 0.65),
     0 0 32px rgba(245, 174, 210, 0.55);
+}
+
+.entry-mode-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: rgba(12, 8, 18, 0.66);
+  backdrop-filter: blur(10px);
+  margin-bottom: 4px;
+}
+
+.entry-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(232, 214, 197, 0.78);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.24s ease;
+}
+
+.entry-mode-btn:hover {
+  color: #ffffff;
+}
+
+.entry-mode-btn.is-active {
+  border-color: var(--rose-pink);
+  background: linear-gradient(135deg, rgba(112, 31, 54, 0.72), rgba(72, 17, 33, 0.88));
+  color: #ffffff;
+  box-shadow: var(--glow-rose);
 }

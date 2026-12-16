@@ -19,10 +19,11 @@ import { ARTWORK } from '../assets/artwork';
 import { useArchive } from '../context/ArchiveContext';
 import {
   AudioUploadField,
+  ClickablePhoto,
   EditorModal,
   ImageUploadField,
-  PhotoGalleryPlusBadge,
 } from './ArchiveEditorUI';
+import PhotoModal from './PhotoModal';
 import './MusicPlayerWidget.css';
 
 function formatTime(secs) {
@@ -36,6 +37,7 @@ export default function MusicPlayerWidget({ tracks, audioState }) {
   const { rawState, updateArchive, resolveMedia } = useArchive();
   const [editingTracks, setEditingTracks] = useState(false);
   const [modalDraft, setModalDraft] = useState(null);
+  const [previewTrackIdx, setPreviewTrackIdx] = useState(null);
 
   const {
     currentTrack,
@@ -136,19 +138,22 @@ export default function MusicPlayerWidget({ tracks, audioState }) {
             </div>
           </div>
 
-          <div className="album-cover-frame">
-            <img src={currentTrack.cover} alt={currentTrack.title} />
-            <PhotoGalleryPlusBadge
-              corner="top-right"
-              onTokenSelected={(token) => handleQuickCoverSwap(currentTrack.id, token)}
-              title="Choose album cover from gallery"
-            />
+          <ClickablePhoto
+            className="album-cover-frame"
+            src={currentTrack.cover}
+            alt={currentTrack.title}
+            onPreview={() => setPreviewTrackIdx(currentIndex)}
+            onPhotoSelectToken={(token) => handleQuickCoverSwap(currentTrack.id, token)}
+            plusCorner="top-right"
+            plusTitle="Choose album cover from gallery"
+            allowVideo={false}
+          >
             {isPlaying && (
               <div className="eq-bars" aria-hidden="true">
                 <span /><span /><span /><span />
               </div>
             )}
-          </div>
+          </ClickablePhoto>
         </div>
 
         <div className="music-info-block">
@@ -330,6 +335,47 @@ export default function MusicPlayerWidget({ tracks, audioState }) {
         </ul>
       </div>
 
+      <PhotoModal
+        allowVideo={false}
+        item={
+          previewTrackIdx !== null && tracks[previewTrackIdx]
+            ? {
+                src: tracks[previewTrackIdx].cover,
+                category: tracks[previewTrackIdx].artist,
+                date: tracks[previewTrackIdx].durationLabel,
+                title: tracks[previewTrackIdx].title,
+                description: tracks[previewTrackIdx].dedication,
+              }
+            : null
+        }
+        onClose={() => setPreviewTrackIdx(null)}
+        onPrev={() =>
+          setPreviewTrackIdx((prev) =>
+            prev <= 0 ? tracks.length - 1 : prev - 1
+          )
+        }
+        onNext={() =>
+          setPreviewTrackIdx((prev) =>
+            prev >= tracks.length - 1 ? 0 : prev + 1
+          )
+        }
+        hasNavigation={tracks.length > 1}
+        onPhotoSelectToken={
+          previewTrackIdx !== null && tracks[previewTrackIdx]
+            ? (token) => handleQuickCoverSwap(tracks[previewTrackIdx].id, token)
+            : undefined
+        }
+        onEditDetails={
+          previewTrackIdx !== null && rawState.tracks[previewTrackIdx]
+            ? () => {
+                const rawTarget = rawState.tracks[previewTrackIdx];
+                setPreviewTrackIdx(null);
+                openEditTrack(rawTarget);
+              }
+            : undefined
+        }
+      />
+
       {modalDraft && (
         <EditorModal
           title={modalDraft.isNew ? 'Add Song to Playlist' : 'Edit Song & Album Cover'}
@@ -353,6 +399,7 @@ export default function MusicPlayerWidget({ tracks, audioState }) {
               label="Album Cover Picture"
               previewSrc={resolveMedia(modalDraft.cover, ARTWORK.albumMidnight)}
               onSelectToken={(token) => setModalDraft((prev) => ({ ...prev, cover: token }))}
+              allowVideo={false}
             />
 
             <label className="editor-field">

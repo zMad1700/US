@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import {
   Eye,
@@ -14,11 +14,13 @@ import {
 } from 'lucide-react';
 import { GlowingHeart } from '../assets/decorations';
 import {
+  ClickablePhoto,
   EditorModal,
   ImageUploadField,
   PhotoGalleryPlusBadge,
 } from '../components/ArchiveEditorUI';
 import PageTransition from '../components/PageTransition';
+import PhotoModal from '../components/PhotoModal';
 import { useArchive } from '../context/ArchiveContext';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import './SecretMessagesPage.css';
@@ -44,10 +46,45 @@ export default function SecretMessagesPage() {
   const [draft, setDraft] = useState(null);
   const [passModalOpen, setPassModalOpen] = useState(false);
   const [passDraft, setPassDraft] = useState({ code: '', hint: '' });
+  const [previewSecretId, setPreviewSecretId] = useState(null);
+
+  const secretsWithPhotos = useMemo(
+    () => secrets.filter((s) => Boolean(s.photo)),
+    [secrets]
+  );
+  const previewIdx = previewSecretId
+    ? secretsWithPhotos.findIndex((s) => s.id === previewSecretId)
+    : -1;
+  const activeSecret = previewIdx >= 0 ? secretsWithPhotos[previewIdx] : null;
+  const activePhotoItem = activeSecret
+    ? {
+        src: activeSecret.photo,
+        category: activeSecret.tag,
+        title: activeSecret.title,
+        description: activeSecret.message,
+      }
+    : null;
 
   const lockBoxRef = useRef(null);
+  const secretStageRef = useRef(null);
   const vaultGridRef = useRef(null);
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!unlocked || reducedMotion || !vaultGridRef.current) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.from(vaultGridRef.current.children, {
+        y: 22,
+        opacity: 0,
+        scale: 0.97,
+        duration: 0.5,
+        stagger: 0.08,
+        ease: 'back.out(1.2)',
+        clearProps: 'transform,opacity',
+      });
+    }, secretStageRef);
+    return () => ctx.revert();
+  }, [unlocked, reducedMotion]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -62,31 +99,12 @@ export default function SecretMessagesPage() {
       }
 
       gsap.to(lockBoxRef.current, {
-        scale: 1.04,
+        scale: 1.03,
         opacity: 0,
-        y: -16,
-        duration: 0.42,
+        y: -12,
+        duration: 0.28,
         ease: 'power2.in',
-        onComplete: () => {
-          setUnlocked(true);
-          requestAnimationFrame(() => {
-            if (vaultGridRef.current) {
-              gsap.fromTo(
-                vaultGridRef.current.children,
-                { y: 28, opacity: 0, scale: 0.96 },
-                {
-                  y: 0,
-                  opacity: 1,
-                  scale: 1,
-                  duration: 0.65,
-                  stagger: 0.12,
-                  ease: 'back.out(1.2)',
-                  clearProps: 'transform',
-                }
-              );
-            }
-          });
-        },
+        onComplete: () => setUnlocked(true),
       });
     } else {
       setErrorMsg('That secret word did not match—try again with love.');
@@ -104,6 +122,7 @@ export default function SecretMessagesPage() {
     setUnlocked(false);
     setPasscode('');
     setErrorMsg('');
+    setPreviewSecretId(null);
   };
 
   const openAddModal = () => {
@@ -199,7 +218,11 @@ export default function SecretMessagesPage() {
         </header>
 
         {!unlocked ? (
-          <section ref={lockBoxRef} className="velvet-card velvet-card-gold secret-lock-card">
+          <section
+            key="secret-lock-box"
+            ref={lockBoxRef}
+            className="velvet-card velvet-card-gold secret-lock-card"
+          >
             <div className="secret-lock-halo" aria-hidden="true">
               <Lock size={34} />
             </div>
@@ -257,7 +280,11 @@ export default function SecretMessagesPage() {
             </p>
           </section>
         ) : (
-          <section className="secret-unlocked-stage">
+          <section
+            key="secret-unlocked-vault"
+            ref={secretStageRef}
+            className="secret-unlocked-stage"
+          >
             <div className="secret-unlocked-banner">
               <span className="eyebrow-label">
                 <LockOpen size={15} /> Vault Unsealed
@@ -291,7 +318,7 @@ export default function SecretMessagesPage() {
                     {!item.photo && (
                       <PhotoGalleryPlusBadge
                         onTokenSelected={(token) => handleQuickPhotoAttach(item.id, token)}
-                        title="Attach secret photo from gallery"
+                        title="Attach photo or video from gallery"
                         className="secret-inline-plus"
                       />
                     )}
@@ -311,13 +338,14 @@ export default function SecretMessagesPage() {
                   </span>
                   <h3 className="font-hand secret-note-title">{item.title}</h3>
                   {item.photo && (
-                    <div className="secret-note-photo">
-                      <img src={item.photo} alt={item.title} />
-                      <PhotoGalleryPlusBadge
-                        onTokenSelected={(token) => handleQuickPhotoAttach(item.id, token)}
-                        title="Change photo from gallery"
-                      />
-                    </div>
+                    <ClickablePhoto
+                      className="secret-note-photo"
+                      src={item.photo}
+                      alt={item.title}
+                      onPreview={() => setPreviewSecretId(item.id)}
+                      onPhotoSelectToken={(token) => handleQuickPhotoAttach(item.id, token)}
+                      plusTitle="Change photo from gallery"
+                    />
                   )}
                   <p className="secret-note-body">{item.message}</p>
                 </article>
@@ -325,6 +353,38 @@ export default function SecretMessagesPage() {
             </div>
           </section>
         )}
+
+        <PhotoModal
+          item={activePhotoItem}
+          onClose={() => setPreviewSecretId(null)}
+          onPrev={() => {
+            if (!secretsWithPhotos.length) return;
+            const prevIdx =
+              previewIdx <= 0 ? secretsWithPhotos.length - 1 : previewIdx - 1;
+            setPreviewSecretId(secretsWithPhotos[prevIdx].id);
+          }}
+          onNext={() => {
+            if (!secretsWithPhotos.length) return;
+            const nextIdx =
+              previewIdx >= secretsWithPhotos.length - 1 ? 0 : previewIdx + 1;
+            setPreviewSecretId(secretsWithPhotos[nextIdx].id);
+          }}
+          hasNavigation={secretsWithPhotos.length > 1}
+          onPhotoSelectToken={
+            activeSecret
+              ? (token) => handleQuickPhotoAttach(activeSecret.id, token)
+              : undefined
+          }
+          onEditDetails={
+            activeSecret
+              ? () => {
+                  const id = activeSecret.id;
+                  setPreviewSecretId(null);
+                  openEditModal(id);
+                }
+              : undefined
+          }
+        />
 
         {draft && (
           <EditorModal
@@ -368,7 +428,7 @@ export default function SecretMessagesPage() {
               </label>
 
               <ImageUploadField
-                label="Optional Secret Photo"
+                label="Optional Secret Photo or Video"
                 previewSrc={draft.photo ? resolveMedia(draft.photo, '') : ''}
                 onSelectToken={(token) => setDraft((p) => ({ ...p, photo: token }))}
                 onClear={() => setDraft((p) => ({ ...p, photo: '' }))}

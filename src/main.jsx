@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import './styles/global.css';
 import './styles/scrapbook.css';
 import App from './App';
+import './styles/night-theme.css';
 
 // Ask the browser / mobile OS to mark local photo & MP3 storage persistent
 if (navigator.storage && navigator.storage.persist) {

@@ -11,12 +11,20 @@ const STATE_STORE = 'archive_state';
 const MEDIA_STORE = 'archive_media';
 const STATE_KEY = 'current_archive';
 
+export const THEME_STATE_KEYS = {
+  twilight: 'current_archive',
+  night: 'night_archive',
+};
+
+let dbPromise = null;
+
 function openDb() {
-  return new Promise((resolve, reject) => {
-    if (typeof indexedDB === 'undefined') {
-      reject(new Error('IndexedDB unavailable'));
-      return;
-    }
+  if (typeof indexedDB === 'undefined') {
+    return Promise.reject(new Error('IndexedDB unavailable'));
+  }
+  if (dbPromise) return dbPromise;
+
+  dbPromise = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
@@ -27,17 +35,35 @@ function openDb() {
         db.createObjectStore(MEDIA_STORE);
       }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      db.onclose = () => {
+        dbPromise = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      dbPromise = null;
+      reject(req.error);
+    };
+    req.onblocked = () => {
+      dbPromise = null;
+    };
   });
+
+  return dbPromise;
 }
 
-export async function loadArchiveState() {
+export async function loadArchiveState(stateKey = STATE_KEY) {
   try {
     const db = await openDb();
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(STATE_STORE, 'readonly');
-      const req = tx.objectStore(STATE_STORE).get(STATE_KEY);
+      const req = tx.objectStore(STATE_STORE).get(stateKey);
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => reject(req.error);
     });
@@ -46,11 +72,11 @@ export async function loadArchiveState() {
   }
 }
 
-export async function saveArchiveState(data) {
+export async function saveArchiveState(data, stateKey = STATE_KEY) {
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STATE_STORE, 'readwrite');
-    tx.objectStore(STATE_STORE).put(data, STATE_KEY);
+    tx.objectStore(STATE_STORE).put(data, stateKey);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
@@ -115,13 +141,13 @@ export async function compressImageToBlob(file, maxDimension = 1600, quality = 0
     img.onload = () => {
       URL.revokeObjectURL(url);
       let { width, height } = img;
-      if (width <= maxDimension && height <= maxDimension) {
+      if (!width || !height || (width <= maxDimension && height <= maxDimension)) {
         resolve(file);
         return;
       }
       const scale = Math.min(maxDimension / width, maxDimension / height);
-      width = Math.round(width * scale);
-      height = Math.round(height * scale);
+      width = Math.max(1, Math.round(width * scale));
+      height = Math.max(1, Math.round(height * scale));
 
       const canvas = document.createElement('canvas');
       canvas.width = width;
@@ -132,10 +158,11 @@ export async function compressImageToBlob(file, maxDimension = 1600, quality = 0
         return;
       }
       ctx.drawImage(img, 0, 0, width, height);
+      const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
       canvas.toBlob(
         (blob) => resolve(blob || file),
-        'image/jpeg',
-        quality
+        outMime,
+        outMime === 'image/jpeg' ? quality : undefined
       );
     };
     img.onerror = () => {

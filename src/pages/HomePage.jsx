@@ -20,7 +20,7 @@ import MusicPlayerWidget from '../components/MusicPlayerWidget';
 import PageTransition from '../components/PageTransition';
 import PhotoModal from '../components/PhotoModal';
 import PolaroidCard from '../components/PolaroidCard';
-import { useArchive } from '../context/ArchiveContext';
+import { appendTokensToAlbum, useArchive } from '../context/ArchiveContext';
 import { useGsapScope } from '../hooks/useGsapReveal';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import './HomePage.css';
@@ -101,9 +101,11 @@ const PREVIEW_SECTIONS = [
 ];
 
 export default function HomePage({ tracks = [], audioState }) {
-  const { archive, updateArchive } = useArchive();
+  const { archive, updateArchive, isNightMode } = useArchive();
   const polaroids = archive.polaroids;
-  const siteTitle = archive.config.siteTitle || 'Our Archive';
+  const siteTitle =
+    archive.config.siteTitle ||
+    (isNightMode ? 'Our Midnight Archive' : 'Our Twilight Archive');
 
   const pageRef = useRef(null);
   const heroRef = useRef(null);
@@ -128,6 +130,9 @@ export default function HomePage({ tracks = [], audioState }) {
     (centerFloat, immediate = false) => {
       const cards = deckCardsRef.current;
       if (!cards.length) return;
+      const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
+      const stepX = vw < 540 ? 156 : vw < 860 ? 196 : 235;
+      const stepZ = vw < 540 ? 96 : 135;
 
       cards.forEach((el, idx) => {
         if (!el) return;
@@ -135,9 +140,9 @@ export default function HomePage({ tracks = [], audioState }) {
         const abs = Math.abs(offset);
         const clamped = Math.min(abs, 3.6);
 
-        const x = offset * 235;
+        const x = offset * stepX;
         const y = clamped * clamped * 12;
-        const z = -clamped * 135;
+        const z = -clamped * stepZ;
         const rotateY = Math.max(-42, Math.min(42, -offset * 20));
         const rotateZ = offset * 2.4;
         const scale = Math.max(0.68, 1.05 - clamped * 0.14);
@@ -178,9 +183,16 @@ export default function HomePage({ tracks = [], audioState }) {
     [reducedMotion]
   );
 
-  // Initial coverflow placement
+  // Initial coverflow placement & responsive resize recalculation
   useEffect(() => {
-    layoutCoverflow(0, true);
+    layoutCoverflow(deckIndexRef.current, true);
+    const onResize = () => layoutCoverflow(deckIndexRef.current, true);
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
   }, [layoutCoverflow]);
 
   // Continuous leftward clothesline glide for all Polaroids along the curved wire
@@ -464,10 +476,17 @@ export default function HomePage({ tracks = [], audioState }) {
           <div className="home-hero-content">
             <div className="twilight-title-row">
               <h1 className="twilight-hero-title" aria-label={siteTitle}>
-                {siteTitle.split('').map((ch, idx) => (
-                  <span key={idx} className="hero-title-char">
-                    {ch === ' ' ? '\u00A0' : ch}
-                  </span>
+                {siteTitle.split(/\s+/).map((word, wIdx, arr) => (
+                  <React.Fragment key={wIdx}>
+                    <span className="hero-title-word">
+                      {word.split('').map((ch, cIdx) => (
+                        <span key={cIdx} className="hero-title-char">
+                          {ch}
+                        </span>
+                      ))}
+                    </span>
+                    {wIdx < arr.length - 1 ? ' ' : null}
+                  </React.Fragment>
                 ))}
               </h1>
               <span className="twilight-title-heart" aria-hidden="true">
@@ -509,11 +528,11 @@ export default function HomePage({ tracks = [], audioState }) {
           <div
             ref={marqueeTrackRef}
             className="home-polaroid-marquee"
-            onMouseEnter={() => {
-              marqueePausedRef.current = true;
+            onPointerEnter={(e) => {
+              if (e.pointerType !== 'touch') marqueePausedRef.current = true;
             }}
-            onMouseLeave={() => {
-              marqueePausedRef.current = false;
+            onPointerLeave={(e) => {
+              if (e.pointerType !== 'touch') marqueePausedRef.current = false;
             }}
           >
             {polaroids.map((item, idx) => (
@@ -530,6 +549,9 @@ export default function HomePage({ tracks = [], audioState }) {
                   date={item.date}
                   tilt={0}
                   hanging
+                  isAlbum
+                  itemCount={item.realCount}
+                  isSampleAlbum={item.isSampleAlbum}
                   onClick={() => setSelectedPolaroidIdx(idx)}
                 />
               </div>
@@ -675,7 +697,9 @@ export default function HomePage({ tracks = [], audioState }) {
               </span>
             </div>
             <p className="font-hand">
-              “A place where our memories live forever — Forever and Always ♥”
+              {isNightMode
+                ? '“Beneath the midnight stars, every night bond & after-dark memory lives forever ♥”'
+                : '“A place where our memories live forever — Forever and Always ♥”'}
             </p>
           </div>
         </footer>
@@ -700,7 +724,9 @@ export default function HomePage({ tracks = [], audioState }) {
                   updateArchive((prev) => ({
                     ...prev,
                     polaroids: prev.polaroids.map((item, i) =>
-                      i === selectedPolaroidIdx ? { ...item, src: token } : item
+                      i === selectedPolaroidIdx
+                        ? appendTokensToAlbum(item, [token], { makeFirstCover: true })
+                        : item
                     ),
                   }))
               : undefined

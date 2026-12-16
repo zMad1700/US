@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
+import { Images } from 'lucide-react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { PhotoGalleryPlusBadge } from './ArchiveEditorUI';
+import { ArchiveMedia, PhotoGalleryPlusBadge } from './ArchiveEditorUI';
 
 /**
  * Interactive Polaroid Frame with optional clothespin or washi tape + 3D tilt hover
- * + optional direct gallery `+` icon on the photo.
+ * + optional direct gallery `+` icon and album stack support.
  */
 export default function PolaroidCard({
   src,
@@ -15,6 +16,11 @@ export default function PolaroidCard({
   tape = false,
   onClick,
   onPhotoSelectToken,
+  onTokensSelected,
+  multiple = false,
+  isAlbum = false,
+  itemCount = 0,
+  isSampleAlbum = false,
   className = '',
 }) {
   const reducedMotion = useReducedMotion();
@@ -38,7 +44,9 @@ export default function PolaroidCard({
 
   return (
     <article
-      className={`polaroid-card ${hanging ? 'is-hanging' : ''} ${className}`}
+      className={`polaroid-card ${hanging ? 'is-hanging' : ''} ${
+        isAlbum ? 'polaroid-card--album' : ''
+      } ${isAlbum && itemCount > 1 ? 'polaroid-card--stacked' : ''} ${className}`}
       style={{
         transform: transformStyle,
         transformOrigin: hanging ? '50% -3px' : 'center center',
@@ -54,17 +62,36 @@ export default function PolaroidCard({
       }}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
-      aria-label={onClick ? `Open photograph: ${caption}` : undefined}
+      aria-label={onClick ? `${isAlbum ? 'Open album' : 'Open photograph'}: ${caption}` : undefined}
     >
       {hanging && <span className="clothespin" aria-hidden="true" />}
       {tape && <span className="washi-tape washi-tape--top-center" aria-hidden="true" />}
 
       <div className="polaroid-photo-wrap">
-        <img src={src} alt={caption} loading="lazy" />
-        {onPhotoSelectToken && (
+        <ArchiveMedia src={src} alt={caption} />
+        {isAlbum && (
+          <span
+            className={`polaroid-count-pill ${itemCount === 0 && !isSampleAlbum ? 'is-empty' : ''}`}
+            aria-label={
+              isSampleAlbum
+                ? 'Starter album cover'
+                : `${itemCount} ${itemCount === 1 ? 'moment' : 'moments'} inside album`
+            }
+          >
+            <Images size={12} aria-hidden="true" />
+            <span>{isSampleAlbum ? 'Album' : itemCount}</span>
+          </span>
+        )}
+        {(onPhotoSelectToken || onTokensSelected) && (
           <PhotoGalleryPlusBadge
             onTokenSelected={onPhotoSelectToken}
-            title="Choose photo from gallery"
+            onTokensSelected={onTokensSelected}
+            multiple={multiple}
+            title={
+              isAlbum
+                ? 'Add photos or videos to this album'
+                : 'Choose photo or video from gallery'
+            }
           />
         )}
       </div>

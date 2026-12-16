@@ -187,7 +187,7 @@ export default function LoveStoryPage() {
           </span>
           <h1 className="romantic-title">Our Love Story</h1>
           <p className="page-subtitle">
-            Two hearts, one unfolding journey. Scroll through our chapters—tap + on any Polaroid to choose a photo straight from your gallery.
+            Two hearts, one unfolding journey. Scroll through our chapters—tap + on any Polaroid to choose a photo or video straight from your gallery.
           </p>
           <div className="divider-ornament">
             <GlowingHeart size={22} />
@@ -303,7 +303,7 @@ export default function LoveStoryPage() {
           >
             <form className="editor-form" onSubmit={handleSave}>
               <ImageUploadField
-                label="Milestone Polaroid Photo"
+                label="Milestone Polaroid Photo or Video"
                 previewSrc={resolveMedia(draft.photo, ARTWORK.lanternWalk)}
                 onSelectToken={(token) => setDraft((p) => ({ ...p, photo: token }))}
               />

@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { Heart, MailOpen, Pencil, Sparkles } from 'lucide-react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { PhotoGalleryPlusBadge } from './ArchiveEditorUI';
+import { ClickablePhoto, PhotoGalleryPlusBadge } from './ArchiveEditorUI';
 import './EnvelopeCard.css';
 
 /**
@@ -14,6 +14,7 @@ export default function EnvelopeCard({
   onToggle,
   onEdit,
   onPhotoSelectToken,
+  onPhotoClick,
 }) {
   const rootRef = useRef(null);
   const flapRef = useRef(null);
@@ -104,15 +105,14 @@ export default function EnvelopeCard({
           <p className="font-hand envelope-salutation">{letter.salutation}</p>
 
           {letter.photo ? (
-            <div className="envelope-attached-photo">
-              <img src={letter.photo} alt={letter.prompt} />
-              {onPhotoSelectToken && (
-                <PhotoGalleryPlusBadge
-                  onTokenSelected={onPhotoSelectToken}
-                  title="Change photo from gallery"
-                />
-              )}
-            </div>
+            <ClickablePhoto
+              className="envelope-attached-photo"
+              src={letter.photo}
+              alt={letter.prompt}
+              onPreview={onPhotoClick}
+              onPhotoSelectToken={onPhotoSelectToken}
+              plusTitle="Change photo from gallery"
+            />
           ) : (
             onPhotoSelectToken && (
               <div className="envelope-attach-wrap">

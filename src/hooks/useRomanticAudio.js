@@ -172,8 +172,24 @@ export function useRomanticAudio(tracks) {
 
     if (!isPlaying || !currentTrack) return undefined;
 
+    const startSynthWithTimer = () => {
+      setRealDuration(null);
+      startSynthPlayback(currentTrack);
+      stopProgressTimer();
+      progressTimerRef.current = setInterval(() => {
+        setCurrentTime((prev) => {
+          if (prev + 0.25 >= duration) {
+            handleNext(true);
+            return 0;
+          }
+          return prev + 0.25;
+        });
+      }, 250);
+    };
+
     if (currentTrack.audioUrl) {
       const audio = new Audio(currentTrack.audioUrl);
+      audio.preload = 'metadata';
       const resumeAt = currentTime;
       audio.volume = volume;
       audioRef.current = audio;
@@ -188,33 +204,29 @@ export function useRomanticAudio(tracks) {
       };
       const onTime = () => setCurrentTime(audio.currentTime);
       const onEnd = () => handleNext(true);
+      const onErr = () => startSynthWithTimer();
       audio.addEventListener('loadedmetadata', onMeta);
       audio.addEventListener('timeupdate', onTime);
       audio.addEventListener('ended', onEnd);
-      audio.play().catch(() => {
-        setRealDuration(null);
-        startSynthPlayback(currentTrack);
+      audio.addEventListener('error', onErr);
+      audio.play().catch((err) => {
+        if (err?.name === 'NotAllowedError') {
+          setIsPlaying(false);
+          return;
+        }
+        startSynthWithTimer();
       });
 
       return () => {
         audio.removeEventListener('loadedmetadata', onMeta);
         audio.removeEventListener('timeupdate', onTime);
         audio.removeEventListener('ended', onEnd);
+        audio.removeEventListener('error', onErr);
         audio.pause();
       };
     }
 
-    setRealDuration(null);
-    startSynthPlayback(currentTrack);
-    progressTimerRef.current = setInterval(() => {
-      setCurrentTime((prev) => {
-        if (prev + 0.25 >= duration) {
-          handleNext(true);
-          return 0;
-        }
-        return prev + 0.25;
-      });
-    }, 250);
+    startSynthWithTimer();
 
     return () => {
       stopSynth();
@@ -254,6 +266,34 @@ export function useRomanticAudio(tracks) {
       audioRef.current.currentTime = seconds;
     }
   }, []);
+
+  // Wire OS Media Session lock-screen / notification controls on Android & iOS
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !currentTrack) {
+      return undefined;
+    }
+    try {
+      if (typeof window !== 'undefined' && 'MediaMetadata' in window) {
+        navigator.mediaSession.metadata = new window.MediaMetadata({
+          title: currentTrack.title || 'Our Archive Song',
+          artist: currentTrack.artist || 'Our Archive',
+          album: 'Our Archive',
+          artwork: [
+            { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          ],
+        });
+      }
+      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+      navigator.mediaSession.setActionHandler('play', () => setIsPlaying(true));
+      navigator.mediaSession.setActionHandler('pause', () => setIsPlaying(false));
+      navigator.mediaSession.setActionHandler('previoustrack', handlePrev);
+      navigator.mediaSession.setActionHandler('nexttrack', () => handleNext(false));
+    } catch {
+      // Ignore partial MediaSession support on older browsers
+    }
+    return undefined;
+  }, [currentTrack, isPlaying, handlePrev, handleNext]);
 
   return {
     currentTrack,

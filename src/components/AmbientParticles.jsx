@@ -1,11 +1,14 @@
 import React, { useEffect, useRef } from 'react';
+import { useArchive } from '../context/ArchiveContext';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 /**
- * Hybrid ambient canvas: drifting rose petals, warm gold fairy dust,
- * and subtle glowing heart sparks that softly react to pointer movement.
+ * Hybrid ambient canvas:
+ * - Twilight Mode: drifting rose petals, warm gold fairy dust & glowing rose hearts
+ * - Night Mode: crimson constellation sparks, moonlight starlight dust & ember fireflies
  */
 export default function AmbientParticles() {
+  const { isNightMode } = useArchive();
   const canvasRef = useRef(null);
   const reducedMotion = useReducedMotion();
 
@@ -35,19 +38,37 @@ export default function AmbientParticles() {
     window.addEventListener('resize', handleResize);
     window.addEventListener('pointermove', handleMove, { passive: true });
 
-    const count = Math.min(42, Math.max(20, Math.floor(width / 38)));
+    const count = Math.min(44, Math.max(22, Math.floor(width / 36)));
     const particles = Array.from({ length: count }, (_, idx) => {
-      const kind = idx % 5 === 0 ? 'petal' : idx % 7 === 0 ? 'heart' : 'ember';
+      const kind = isNightMode
+        ? idx % 4 === 0
+          ? 'ember'
+          : idx % 6 === 0
+            ? 'heart'
+            : 'star'
+        : idx % 5 === 0
+          ? 'petal'
+          : idx % 7 === 0
+            ? 'heart'
+            : 'ember';
       return {
         kind,
         x: Math.random() * width,
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * 0.32,
-        vy: kind === 'petal' ? 0.28 + Math.random() * 0.45 : -0.15 - Math.random() * 0.35,
-        size: kind === 'petal' ? 5 + Math.random() * 5 : kind === 'heart' ? 6 + Math.random() * 4 : 1.4 + Math.random() * 2.1,
+        vy:
+          kind === 'petal'
+            ? 0.28 + Math.random() * 0.45
+            : -0.14 - Math.random() * 0.34,
+        size:
+          kind === 'petal'
+            ? 5 + Math.random() * 5
+            : kind === 'heart'
+              ? 6 + Math.random() * 4
+              : 1.3 + Math.random() * 2.1,
         angle: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.018,
-        alpha: 0.22 + Math.random() * 0.5,
+        alpha: 0.24 + Math.random() * 0.52,
         phase: Math.random() * Math.PI * 2,
       };
     });
@@ -62,10 +83,14 @@ export default function AmbientParticles() {
       ctx.lineTo(0, 15);
       ctx.lineTo(6, 10);
       ctx.bezierCurveTo(12, 3, 6, -2, 0, 4);
-      ctx.strokeStyle = `rgba(233, 166, 187, ${alpha})`;
+      ctx.strokeStyle = isNightMode
+        ? `rgba(255, 84, 104, ${alpha})`
+        : `rgba(233, 166, 187, ${alpha})`;
       ctx.lineWidth = 1.4;
-      ctx.shadowColor = 'rgba(233, 166, 187, 0.75)';
-      ctx.shadowBlur = 10;
+      ctx.shadowColor = isNightMode
+        ? 'rgba(255, 68, 88, 0.85)'
+        : 'rgba(233, 166, 187, 0.75)';
+      ctx.shadowBlur = 11;
       ctx.stroke();
       ctx.restore();
     };
@@ -119,13 +144,38 @@ export default function AmbientParticles() {
         } else if (p.kind === 'heart') {
           const pulse = p.alpha * (0.65 + 0.35 * Math.sin(p.phase * 1.4));
           drawHeart(p.x, p.y, p.size, pulse);
-        } else {
-          const twinkle = p.alpha * (0.55 + 0.45 * Math.sin(p.phase * 2));
+        } else if (p.kind === 'star') {
+          const twinkle = p.alpha * (0.45 + 0.55 * Math.sin(p.phase * 2.2));
+          // Soft bloom halo around midnight starlight dust
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(124, 196, 255, ${twinkle * 0.22})`;
+          ctx.fill();
+
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(245, 206, 218, ${twinkle})`;
-          ctx.shadowColor = 'rgba(201, 164, 106, 0.75)';
-          ctx.shadowBlur = 8;
+          ctx.fillStyle = `rgba(196, 232, 255, ${Math.min(1, twinkle * 1.15)})`;
+          ctx.shadowColor = 'rgba(124, 196, 255, 0.95)';
+          ctx.shadowBlur = 14;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else {
+          const twinkle = p.alpha * (0.55 + 0.45 * Math.sin(p.phase * 2));
+          if (isNightMode) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 76, 94, ${twinkle * 0.24})`;
+            ctx.fill();
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = isNightMode
+            ? `rgba(255, 134, 148, ${Math.min(1, twinkle * 1.15)})`
+            : `rgba(245, 206, 218, ${twinkle})`;
+          ctx.shadowColor = isNightMode
+            ? 'rgba(255, 68, 86, 0.95)'
+            : 'rgba(201, 164, 106, 0.75)';
+          ctx.shadowBlur = isNightMode ? 14 : 8;
           ctx.fill();
           ctx.shadowBlur = 0;
         }
@@ -141,7 +191,7 @@ export default function AmbientParticles() {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handleMove);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, isNightMode]);
 
   if (reducedMotion) return null;
 

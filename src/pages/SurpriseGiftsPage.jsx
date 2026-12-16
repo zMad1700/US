@@ -1,14 +1,15 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Gift, Heart, Pencil, Plus, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import { ARTWORK } from '../assets/artwork';
 import { GlowingHeart } from '../assets/decorations';
 import {
+  ClickablePhoto,
   EditorModal,
   ImageUploadField,
-  PhotoGalleryPlusBadge,
 } from '../components/ArchiveEditorUI';
 import PageTransition from '../components/PageTransition';
+import PhotoModal from '../components/PhotoModal';
 import { useArchive } from '../context/ArchiveContext';
 import { useGsapScope } from '../hooks/useGsapReveal';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -31,8 +32,27 @@ export default function SurpriseGiftsPage() {
   const [openedIds, setOpenedIds] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState(null);
+  const [previewGiftId, setPreviewGiftId] = useState(null);
   const scopeRef = useRef(null);
   const reducedMotion = useReducedMotion();
+
+  const openedGifts = useMemo(
+    () => gifts.filter((g) => openedIds.includes(g.id)),
+    [gifts, openedIds]
+  );
+  const previewIdx = previewGiftId
+    ? openedGifts.findIndex((g) => g.id === previewGiftId)
+    : -1;
+  const activeGift = previewIdx >= 0 ? openedGifts[previewIdx] : null;
+  const activePhotoItem = activeGift
+    ? {
+        src: activeGift.photo,
+        category: activeGift.voucherCode,
+        date: activeGift.title,
+        title: activeGift.revealTitle,
+        description: activeGift.message,
+      }
+    : null;
 
   useGsapScope(scopeRef, (g) => {
     g.from('.gift-slot', {
@@ -154,7 +174,10 @@ export default function SurpriseGiftsPage() {
             <button
               type="button"
               className="btn-ghost"
-              onClick={() => setOpenedIds([])}
+              onClick={() => {
+                setOpenedIds([]);
+                setPreviewGiftId(null);
+              }}
             >
               <RotateCcw size={15} /> Re-wrap All Gifts
             </button>
@@ -205,13 +228,14 @@ export default function SurpriseGiftsPage() {
                   </button>
                 ) : (
                   <div className="gift-reveal-content">
-                    <div className="gift-reveal-photo">
-                      <img src={gift.photo} alt={gift.revealTitle} />
-                      <PhotoGalleryPlusBadge
-                        onTokenSelected={(token) => handleQuickPhotoSwap(gift.id, token)}
-                        title="Choose gift reveal photo from gallery"
-                      />
-                    </div>
+                    <ClickablePhoto
+                      className="gift-reveal-photo"
+                      src={gift.photo}
+                      alt={gift.revealTitle}
+                      onPreview={() => setPreviewGiftId(gift.id)}
+                      onPhotoSelectToken={(token) => handleQuickPhotoSwap(gift.id, token)}
+                      plusTitle="Choose gift reveal photo from gallery"
+                    />
                     <span className="gift-voucher-badge">
                       <Heart size={13} fill="currentColor" /> {gift.voucherCode}
                     </span>
@@ -235,6 +259,38 @@ export default function SurpriseGiftsPage() {
             <span className="gift-add-hint">Add a surprise photo & voucher</span>
           </button>
         </section>
+
+        <PhotoModal
+          item={activePhotoItem}
+          onClose={() => setPreviewGiftId(null)}
+          onPrev={() => {
+            if (!openedGifts.length) return;
+            const prevIdx =
+              previewIdx <= 0 ? openedGifts.length - 1 : previewIdx - 1;
+            setPreviewGiftId(openedGifts[prevIdx].id);
+          }}
+          onNext={() => {
+            if (!openedGifts.length) return;
+            const nextIdx =
+              previewIdx >= openedGifts.length - 1 ? 0 : previewIdx + 1;
+            setPreviewGiftId(openedGifts[nextIdx].id);
+          }}
+          hasNavigation={openedGifts.length > 1}
+          onPhotoSelectToken={
+            activeGift
+              ? (token) => handleQuickPhotoSwap(activeGift.id, token)
+              : undefined
+          }
+          onEditDetails={
+            activeGift
+              ? () => {
+                  const id = activeGift.id;
+                  setPreviewGiftId(null);
+                  openEditModal(id);
+                }
+              : undefined
+          }
+        />
 
         {draft && (
           <EditorModal

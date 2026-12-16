@@ -1,11 +1,13 @@
 import React from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Home } from 'lucide-react';
+import { ArrowLeft, Home, MoonStar, Sun } from 'lucide-react';
+import { useArchive } from '../context/ArchiveContext';
 import './TopNav.css';
 
 export default function TopNav({ onReturnToGate }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isNightMode, toggleThemeMode } = useArchive();
 
   const handleBack = () => {
     const historyIdx = window.history.state?.idx ?? 0;
@@ -22,6 +24,20 @@ export default function TopNav({ onReturnToGate }) {
     <header className="topnav-bar">
       <div className="topnav-inner">
         <div className="topnav-icon-dock">
+          <button
+            type="button"
+            className={`topnav-mode-pill ${isNightMode ? 'is-night' : ''}`}
+            onClick={(e) => toggleThemeMode(e)}
+            aria-pressed={isNightMode}
+            aria-label={
+              isNightMode ? 'Switch to Our Twilight Archive' : 'Switch to Our Midnight Archive'
+            }
+            title={isNightMode ? 'Switch to Our Twilight Archive' : 'Switch to Our Midnight Archive'}
+          >
+            {isNightMode ? <Sun size={15} /> : <MoonStar size={15} />}
+            <span>{isNightMode ? 'Twilight' : 'Midnight'}</span>
+          </button>
+
           <button
             type="button"
             className="topnav-icon-btn"

@@ -5,8 +5,8 @@ import heroTwilight from '../assets/hero-twilight.jpg';
  * Replace any placeholder values below with your real names, dates, and photos.
  */
 export const ARCHIVE_CONFIG = {
-  siteTitle: 'Our Archive',
-  tagline: 'You. Me. Always.',
+  siteTitle: 'Our Twilight Archive',
+  tagline: 'Golden Dusk. Always Us.',
   heroQuote: 'A place where every shared glance, quiet note, and treasured moment lives forever.',
   recipientName: 'My Favorite Person',
   senderName: 'Yours Always',

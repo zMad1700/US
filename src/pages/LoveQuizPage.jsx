@@ -12,11 +12,13 @@ import {
 } from 'lucide-react';
 import { GlowingHeart } from '../assets/decorations';
 import {
+  ClickablePhoto,
   EditorModal,
   ImageUploadField,
   PhotoGalleryPlusBadge,
 } from '../components/ArchiveEditorUI';
 import PageTransition from '../components/PageTransition';
+import PhotoModal from '../components/PhotoModal';
 import { useArchive } from '../context/ArchiveContext';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import './LoveQuizPage.css';
@@ -41,6 +43,7 @@ export default function LoveQuizPage() {
 
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const cardRef = useRef(null);
   const feedbackRef = useRef(null);
@@ -70,6 +73,7 @@ export default function LoveQuizPage() {
   };
 
   const handleNext = () => {
+    setPreviewOpen(false);
     if (safeIndex + 1 >= total) {
       setFinished(true);
       return;
@@ -98,6 +102,7 @@ export default function LoveQuizPage() {
   };
 
   const handleRestart = () => {
+    setPreviewOpen(false);
     setIndex(0);
     setSelectedOption(null);
     setScore(0);
@@ -262,13 +267,14 @@ export default function LoveQuizPage() {
             </div>
 
             {question.photo && (
-              <div className="quiz-question-photo">
-                <img src={question.photo} alt={question.question} />
-                <PhotoGalleryPlusBadge
-                  onTokenSelected={(token) => handleQuickPhotoAttach(question.id, token)}
-                  title="Change question photo from gallery"
-                />
-              </div>
+              <ClickablePhoto
+                className="quiz-question-photo"
+                src={question.photo}
+                alt={question.question}
+                onPreview={() => setPreviewOpen(true)}
+                onPhotoSelectToken={(token) => handleQuickPhotoAttach(question.id, token)}
+                plusTitle="Change question photo from gallery"
+              />
             )}
 
             <h2 className="font-display quiz-question">{question.question}</h2>
@@ -332,6 +338,33 @@ export default function LoveQuizPage() {
             </button>
           </section>
         )}
+
+        <PhotoModal
+          item={
+            previewOpen && question?.photo
+              ? {
+                  src: question.photo,
+                  category: 'Love Quiz',
+                  date: `Question ${safeIndex + 1} of ${total}`,
+                  title: question.question,
+                }
+              : null
+          }
+          onClose={() => setPreviewOpen(false)}
+          onPhotoSelectToken={
+            question
+              ? (token) => handleQuickPhotoAttach(question.id, token)
+              : undefined
+          }
+          onEditDetails={
+            question
+              ? () => {
+                  setPreviewOpen(false);
+                  openEditModal(question.id);
+                }
+              : undefined
+          }
+        />
 
         {draft && (
           <EditorModal

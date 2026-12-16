@@ -1,4 +1,4 @@
-const CACHE_NAME = 'our-archive-offline-v1';
+const CACHE_NAME = 'our-archive-offline-v2';
 const FALLBACK_URLS = [
   '/',
   '/index.html',
@@ -80,18 +80,25 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // SPA navigation routes always fall back cleanly to cached /index.html offline
+  // SPA navigation routes fall back cleanly to cached /index.html offline or on slow Lie-Fi
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 4500) : null;
         try {
-          const netRes = await fetch(request);
+          const netRes = await fetch(
+            request,
+            controller ? { signal: controller.signal } : undefined
+          );
+          if (timer) clearTimeout(timer);
           if (netRes && netRes.status === 200) {
             const cache = await caches.open(CACHE_NAME);
             cache.put('/index.html', netRes.clone());
           }
           return netRes;
         } catch {
+          if (timer) clearTimeout(timer);
           const cache = await caches.open(CACHE_NAME);
           return (
             (await cache.match('/index.html')) ||

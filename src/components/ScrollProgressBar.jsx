@@ -47,7 +47,7 @@ export default function ScrollProgressBar() {
         height: '2px',
         zIndex: 55,
         pointerEvents: 'none',
-        background: 'rgba(233, 166, 187, 0.08)',
+        background: 'rgba(255, 255, 255, 0.06)',
       }}
     >
       <div
@@ -55,8 +55,9 @@ export default function ScrollProgressBar() {
         style={{
           width: '100%',
           height: '100%',
-          background: 'linear-gradient(90deg, #701f36, #e9a6bb, #c9a46a)',
-          boxShadow: '0 0 12px rgba(233, 166, 187, 0.85)',
+          background:
+            'linear-gradient(90deg, var(--burgundy), var(--rose-pink), var(--gold-accent))',
+          boxShadow: 'var(--glow-rose)',
         }}
       />
     </div>

@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AmbientParticles from './components/AmbientParticles';
+import { ArchiveNoticeToast } from './components/ArchiveEditorUI';
 import CursorAura from './components/CursorAura';
 import EntryGate from './components/EntryGate';
+import NightBackdrop from './components/NightBackdrop';
 import ScrollProgressBar from './components/ScrollProgressBar';
+import ThemeTransitionOverlay from './components/ThemeTransitionOverlay';
 import TopNav from './components/TopNav';
 import TwilightBackdrop from './components/TwilightBackdrop';
 import { ArchiveProvider, useArchive } from './context/ArchiveContext';
@@ -21,7 +24,7 @@ import SurpriseGiftsPage from './pages/SurpriseGiftsPage';
 
 function ArchiveAppShell() {
   const [hasEntered, setHasEntered] = useState(false);
-  const { archive } = useArchive();
+  const { archive, themeMode, isNightMode } = useArchive();
   const audioState = useRomanticAudio(archive.tracks);
 
   useEffect(() => {
@@ -33,11 +36,13 @@ function ArchiveAppShell() {
   return (
     <BrowserRouter>
       <div className="app-shell">
-        <TwilightBackdrop />
+        {isNightMode ? <NightBackdrop /> : <TwilightBackdrop />}
         <AmbientParticles />
         <CursorAura />
         <div className="scrapbook-grain" aria-hidden="true" />
         <div className="scrapbook-vignette" aria-hidden="true" />
+        <ThemeTransitionOverlay />
+        <ArchiveNoticeToast />
 
         {!hasEntered ? (
           <EntryGate onOpen={() => setHasEntered(true)} />
@@ -46,7 +51,7 @@ function ArchiveAppShell() {
             <TopNav onReturnToGate={() => setHasEntered(false)} />
             <ScrollProgressBar />
 
-            <main className="app-main">
+            <main key={themeMode} className="app-main">
               <Routes>
                 <Route
                   path="/"

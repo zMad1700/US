@@ -1,12 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { useArchive } from '../context/ArchiveContext';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 /**
- * GSAP quickTo rose-gold ambient halo that softly follows the pointer
- * on desktop devices, giving dark velvet surfaces a warm candlelight sheen.
+ * GSAP quickTo ambient halo that softly follows the pointer
+ * on desktop devices, shifting between warm rose-gold and midnight starlight-crimson.
  */
 export default function CursorAura() {
+  const { isNightMode } = useArchive();
   const auraRef = useRef(null);
   const reducedMotion = useReducedMotion();
 
@@ -55,8 +57,9 @@ export default function CursorAura() {
         borderRadius: '50%',
         pointerEvents: 'none',
         zIndex: 1,
-        background:
-          'radial-gradient(circle, rgba(233, 166, 187, 0.14) 0%, rgba(201, 164, 106, 0.06) 38%, transparent 72%)',
+        background: isNightMode
+          ? 'radial-gradient(circle, rgba(255, 76, 94, 0.16) 0%, rgba(124, 196, 255, 0.08) 38%, transparent 72%)'
+          : 'radial-gradient(circle, rgba(233, 166, 187, 0.14) 0%, rgba(201, 164, 106, 0.06) 38%, transparent 72%)',
         filter: 'blur(12px)',
         mixBlendMode: 'screen',
       }}

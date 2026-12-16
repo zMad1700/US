@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { MailOpen, Plus, Trash2 } from 'lucide-react';
 import { CornerRose, GlowingHeart } from '../assets/decorations';
 import {
@@ -7,6 +7,7 @@ import {
 } from '../components/ArchiveEditorUI';
 import EnvelopeCard from '../components/EnvelopeCard';
 import PageTransition from '../components/PageTransition';
+import PhotoModal from '../components/PhotoModal';
 import { useArchive } from '../context/ArchiveContext';
 import { useGsapScope } from '../hooks/useGsapReveal';
 import './OpenWhenLettersPage.css';
@@ -31,6 +32,25 @@ export default function OpenWhenLettersPage() {
   );
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState(null);
+  const [previewLetterId, setPreviewLetterId] = useState(null);
+
+  const lettersWithPhotos = useMemo(
+    () => letters.filter((l) => Boolean(l.photo)),
+    [letters]
+  );
+  const previewIdx = previewLetterId
+    ? lettersWithPhotos.findIndex((l) => l.id === previewLetterId)
+    : -1;
+  const activeLetter = previewIdx >= 0 ? lettersWithPhotos[previewIdx] : null;
+  const activePhotoItem = activeLetter
+    ? {
+        src: activeLetter.photo,
+        category: activeLetter.mood,
+        date: activeLetter.signOff,
+        title: activeLetter.prompt,
+        description: activeLetter.paragraphs?.[0] || '',
+      }
+    : null;
 
   useGsapScope(scopeRef, (gsap) => {
     gsap.from('.letters-envelope-slot', {
@@ -166,6 +186,7 @@ export default function OpenWhenLettersPage() {
                   onToggle={() => toggleEnvelope(letter.id)}
                   onEdit={() => openEditModal(letter.id)}
                   onPhotoSelectToken={(token) => handleQuickPhotoAttach(letter.id, token)}
+                  onPhotoClick={() => setPreviewLetterId(letter.id)}
                 />
               </div>
             ))}
@@ -173,6 +194,38 @@ export default function OpenWhenLettersPage() {
 
           <CornerRose className="letters-corner-rose" flip />
         </section>
+
+        <PhotoModal
+          item={activePhotoItem}
+          onClose={() => setPreviewLetterId(null)}
+          onPrev={() => {
+            if (!lettersWithPhotos.length) return;
+            const prevIdx =
+              previewIdx <= 0 ? lettersWithPhotos.length - 1 : previewIdx - 1;
+            setPreviewLetterId(lettersWithPhotos[prevIdx].id);
+          }}
+          onNext={() => {
+            if (!lettersWithPhotos.length) return;
+            const nextIdx =
+              previewIdx >= lettersWithPhotos.length - 1 ? 0 : previewIdx + 1;
+            setPreviewLetterId(lettersWithPhotos[nextIdx].id);
+          }}
+          hasNavigation={lettersWithPhotos.length > 1}
+          onPhotoSelectToken={
+            activeLetter
+              ? (token) => handleQuickPhotoAttach(activeLetter.id, token)
+              : undefined
+          }
+          onEditDetails={
+            activeLetter
+              ? () => {
+                  const id = activeLetter.id;
+                  setPreviewLetterId(null);
+                  openEditModal(id);
+                }
+              : undefined
+          }
+        />
 
         {draft && (
           <EditorModal

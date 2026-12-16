@@ -128,7 +128,9 @@
   height: 26px;
 }
 
-.envelope-attached-photo img {
+.envelope-attached-photo img,
+.envelope-attached-photo video {
+  display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;

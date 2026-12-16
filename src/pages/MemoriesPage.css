@@ -54,14 +54,17 @@
   overflow: hidden;
 }
 
-.memory-img-wrap img {
+.memory-img-wrap img,
+.memory-img-wrap video {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.55s var(--ease-silk);
 }
 
-.memory-gallery-card:hover .memory-img-wrap img {
+.memory-gallery-card:hover .memory-img-wrap img,
+.memory-gallery-card:hover .memory-img-wrap video {
   transform: scale(1.07);
 }
 

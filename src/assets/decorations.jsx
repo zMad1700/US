@@ -67,7 +67,7 @@ export function GlowingHeart({ size = 28, className = '' }) {
       <path
         className="glow-heart-path"
         d="M20 33.5C20 33.5 4 23.4 4 12.2C4 6.8 8.3 3 13.4 3C16.6 3 18.8 4.6 20 6.8C21.2 4.6 23.4 3 26.6 3C31.7 3 36 6.8 36 12.2C36 23.4 20 33.5 20 33.5Z"
-        stroke="#E9A6BB"
+        stroke="var(--rose-pink)"
         strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -102,7 +102,7 @@ export function FairyLightsBar({ count = 19 }) {
           className="fairy-wire-path"
           d="M 0 12 Q 500 44 1000 12"
           fill="none"
-          stroke="rgba(201, 164, 106, 0.68)"
+          stroke="var(--gold-soft)"
           strokeWidth="2"
         />
       </svg>
@@ -146,7 +146,7 @@ export function VerticalFairyGarland({ side = 'left', count = 12 }) {
         <path
           d={pathD}
           fill="none"
-          stroke="rgba(201, 164, 106, 0.45)"
+          stroke="var(--border-gold)"
           strokeWidth="1.8"
         />
       </svg>

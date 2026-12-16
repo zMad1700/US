@@ -17,6 +17,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg-primary);
   background-image:
     radial-gradient(circle at 18% 12%, rgba(112, 31, 54, 0.28) 0%, transparent 45%),
@@ -27,6 +28,7 @@ body {
   line-height: 1.65;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Hide visible scrollbar while keeping smooth scrolling active */
@@ -45,8 +47,16 @@ a {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font-family: inherit;
+}
+
+button,
+a,
+label[role='button'],
+[role='button'] {
+  touch-action: manipulation;
 }
 
 img {

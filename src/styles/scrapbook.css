@@ -5,6 +5,7 @@
 .app-shell {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   position: relative;
   isolation: isolate;
   overflow-x: clip;
@@ -36,7 +37,7 @@
   min-width: 0;
   position: relative;
   z-index: 2;
-  padding: 90px 34px 88px;
+  padding: calc(90px + env(safe-area-inset-top, 0px)) 34px calc(88px + env(safe-area-inset-bottom, 0px));
 }
 
 .page-shell {
@@ -182,6 +183,7 @@
 }
 
 .polaroid-photo-wrap img,
+.polaroid-photo-wrap video,
 .polaroid-photo-wrap svg {
   width: 100%;
   height: 100%;
@@ -190,6 +192,7 @@
 }
 
 .polaroid-card:hover .polaroid-photo-wrap img,
+.polaroid-card:hover .polaroid-photo-wrap video,
 .polaroid-card:hover .polaroid-photo-wrap svg {
   transform: scale(1.05);
 }
@@ -298,16 +301,80 @@
 /* Responsive Adjustments */
 @media (max-width: 1024px) {
   .app-main {
-    padding: 86px 22px 64px;
+    padding: calc(86px + env(safe-area-inset-top, 0px)) 22px calc(64px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (max-width: 600px) {
   .app-main {
-    padding: 80px 14px 56px;
+    padding: calc(80px + env(safe-area-inset-top, 0px)) 14px calc(56px + env(safe-area-inset-bottom, 0px));
   }
 
   .page-header {
     margin-bottom: 28px;
   }
+}
+
+/* Stacked Polaroid Moment Album Cards */
+.polaroid-card--album {
+  box-shadow:
+    5px 6px 0 -1px #e2cdb8,
+    6px 7px 0 0 rgba(42, 23, 28, 0.22),
+    var(--shadow-polaroid);
+}
+
+.polaroid-card--stacked {
+  box-shadow:
+    5px 6px 0 -1px #e4d0bc,
+    6px 7px 0 0 rgba(42, 23, 28, 0.22),
+    10px 12px 0 -2px #d3bba4,
+    11px 13px 0 0 rgba(42, 23, 28, 0.18),
+    var(--shadow-polaroid);
+}
+
+.polaroid-card--album:hover {
+  box-shadow:
+    6px 8px 0 -1px #e4d0bc,
+    7px 9px 0 0 rgba(42, 23, 28, 0.26),
+    0 24px 48px rgba(0, 0, 0, 0.75),
+    0 0 26px rgba(233, 166, 187, 0.3);
+}
+
+.polaroid-card--stacked:hover {
+  box-shadow:
+    6px 8px 0 -1px #e4d0bc,
+    7px 9px 0 0 rgba(42, 23, 28, 0.26),
+    12px 14px 0 -2px #d3bba4,
+    13px 15px 0 0 rgba(42, 23, 28, 0.2),
+    0 24px 48px rgba(0, 0, 0, 0.75),
+    0 0 26px rgba(233, 166, 187, 0.3);
+}
+
+.polaroid-count-pill {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(20, 10, 16, 0.78);
+  border: 1px solid rgba(255, 224, 232, 0.34);
+  color: #fff2f6;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.polaroid-count-pill.is-empty {
+  border-color: rgba(244, 182, 198, 0.65);
+  background: rgba(110, 32, 56, 0.85);
 }

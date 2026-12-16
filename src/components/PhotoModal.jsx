@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { ChevronLeft, ChevronRight, Heart, Pencil, Trash2, X } from 'lucide-react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { PhotoGalleryPlusBadge } from './ArchiveEditorUI';
+import { ArchiveMedia, PhotoGalleryPlusBadge } from './ArchiveEditorUI';
 import './PhotoModal.css';
 
 export default function PhotoModal({
@@ -14,6 +15,8 @@ export default function PhotoModal({
   onPhotoSelectToken,
   onEditDetails,
   onDeleteItem,
+  elevated = false,
+  allowVideo = true,
 }) {
   const cardRef = useRef(null);
   const touchStartRef = useRef(null);
@@ -49,6 +52,10 @@ export default function PhotoModal({
   if (!item) return null;
 
   const handleTouchStart = (e) => {
+    if (e.target?.closest?.('video')) {
+      touchStartRef.current = null;
+      return;
+    }
     touchStartRef.current = e.touches?.[0]?.clientX ?? null;
   };
 
@@ -62,9 +69,9 @@ export default function PhotoModal({
     if (diff < -48 && onNext) onNext();
   };
 
-  return (
+  const modalNode = (
     <div
-      className="photo-modal-backdrop"
+      className={`photo-modal-backdrop ${elevated ? 'photo-modal-backdrop--top' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={item.caption || item.title || 'Photo view'}
@@ -110,11 +117,22 @@ export default function PhotoModal({
 
         <div className="photo-modal-frame">
           <div className="photo-modal-img-box">
-            <img src={item.src} alt={item.caption || item.title} />
+            <ArchiveMedia
+              src={item.src}
+              alt={item.caption || item.title || 'Photo view'}
+              controls
+              autoPlay
+              showVideoBadge={false}
+            />
             {onPhotoSelectToken && (
               <PhotoGalleryPlusBadge
                 onTokenSelected={onPhotoSelectToken}
-                title="Replace photo from gallery"
+                allowVideo={allowVideo}
+                title={
+                  allowVideo
+                    ? 'Replace photo or video from gallery'
+                    : 'Replace photo from gallery'
+                }
               />
             )}
           </div>
@@ -164,4 +182,8 @@ export default function PhotoModal({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined'
+    ? createPortal(modalNode, document.body)
+    : modalNode;
 }

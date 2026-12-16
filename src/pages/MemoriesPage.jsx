@@ -3,6 +3,7 @@ import { Images, Plus, Trash2 } from 'lucide-react';
 import { ARTWORK } from '../assets/artwork';
 import { GlowingHeart } from '../assets/decorations';
 import {
+  ArchiveMedia,
   EditorModal,
   ImageUploadField,
   PhotoGalleryPlusBadge,
@@ -76,7 +77,8 @@ export default function MemoriesPage() {
     if (!file) return;
     setAddingBusy(true);
     try {
-      const token = await storeMediaFile(file, 'image');
+      const isVideo = file.type.startsWith('video/');
+      const token = await storeMediaFile(file, 'media');
       if (!token) return;
       const cat = selectedCategory === 'All' ? 'Dates' : selectedCategory;
       const baseTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
@@ -87,10 +89,17 @@ export default function MemoriesPage() {
       const nextMemory = {
         id: `mem-${Date.now()}`,
         src: token,
-        title: baseTitle && baseTitle.length <= 36 ? baseTitle : 'New Favorite Memory',
+        title:
+          baseTitle && baseTitle.length <= 36
+            ? baseTitle
+            : isVideo
+              ? 'New Video Memory'
+              : 'New Favorite Memory',
         date: todayLabel,
         category: cat,
-        description: 'Open this photograph anytime to customize its title and memory story.',
+        description: isVideo
+          ? 'Tap to watch this video anytime or customize its title and story.'
+          : 'Open this photograph anytime to customize its title and memory story.',
       };
       updateArchive((prev) => ({
         ...prev,
@@ -194,11 +203,11 @@ export default function MemoriesPage() {
               aria-label={`View memory: ${mem.title}`}
             >
               <div className="memory-img-wrap">
-                <img src={mem.src} alt={mem.title} loading="lazy" />
+                <ArchiveMedia src={mem.src} alt={mem.title} />
                 <span className="memory-category-chip">{mem.category}</span>
                 <PhotoGalleryPlusBadge
                   onTokenSelected={(token) => handleQuickPhotoSwap(mem.id, token)}
-                  title="Choose photo from gallery"
+                  title="Choose photo or video from gallery"
                 />
               </div>
               <div className="memory-card-body">
@@ -218,13 +227,13 @@ export default function MemoriesPage() {
                 <Plus size={28} strokeWidth={2.2} />
               </span>
               <span className="font-display memory-add-title">
-                {addingBusy ? 'Saving Photo...' : 'Add Photo from Gallery'}
+                {addingBusy ? 'Saving Media...' : 'Add Photo or Video'}
               </span>
               <span className="memory-add-sub">Tap to pick a favorite moment</span>
             </div>
             <input
               type="file"
-              accept="image/*"
+              accept="image/*,video/*"
               onChange={handleAddFromGallery}
               hidden
             />

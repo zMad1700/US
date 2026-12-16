@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { Heart, Sparkles } from 'lucide-react';
+import { Heart, MoonStar, Sparkles, Sun } from 'lucide-react';
 import { GlowingHeart } from '../assets/decorations';
 import { useArchive } from '../context/ArchiveContext';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -10,7 +10,7 @@ import './EntryGate.css';
  * Interactive opening keepsake screen shown before the rest of Our Archive opens.
  */
 export default function EntryGate({ onOpen }) {
-  const { archive } = useArchive();
+  const { archive, isNightMode, triggerThemeTransition } = useArchive();
   const [isOpening, setIsOpening] = useState(false);
   const gateRef = useRef(null);
   const sealRef = useRef(null);
@@ -105,7 +105,10 @@ export default function EntryGate({ onOpen }) {
 
       <div ref={cardRef} className="entry-gate-center">
         <span className="eyebrow-label entry-gate-eyebrow">
-          <Sparkles size={14} /> A Private Keepsake For {archive.config.recipientName}
+          <Sparkles size={14} />{' '}
+          {isNightMode
+            ? `After Dark Keepsake For ${archive.config.recipientName}`
+            : `A Private Keepsake For ${archive.config.recipientName}`}
         </span>
 
         <h1 className="entry-gate-title">
@@ -114,15 +117,34 @@ export default function EntryGate({ onOpen }) {
         </h1>
 
         <p className="font-hand entry-gate-whisper">
-          “Before the pages unfold, break the seal to step inside our memories.”
+          {isNightMode
+            ? '“Beneath the glowing stars, break the seal to step into our night-bond memories.”'
+            : '“Before the pages unfold, break the seal to step inside our memories.”'}
         </p>
+
+        <div className="entry-mode-switcher" role="group" aria-label="Choose archive side">
+          <button
+            type="button"
+            className={`entry-mode-btn ${!isNightMode ? 'is-active' : ''}`}
+            onClick={(e) => triggerThemeTransition('twilight', e)}
+          >
+            <Sun size={14} /> Twilight Side
+          </button>
+          <button
+            type="button"
+            className={`entry-mode-btn ${isNightMode ? 'is-active' : ''}`}
+            onClick={(e) => triggerThemeTransition('night', e)}
+          >
+            <MoonStar size={14} /> Midnight Side
+          </button>
+        </div>
 
         <button
           type="button"
           className="entry-seal-trigger"
           onClick={handleEnter}
           disabled={isOpening}
-          aria-label="Open Our Archive"
+          aria-label={`Enter ${archive.config.siteTitle}`}
         >
           <span className="entry-orbit-ring" aria-hidden="true" />
           <span ref={ringRef} className="entry-burst-ring" aria-hidden="true" />
@@ -132,7 +154,7 @@ export default function EntryGate({ onOpen }) {
           </span>
 
           <span className="entry-tap-pill">
-            {isOpening ? 'Opening Our Universe...' : 'Click to Open Our Archive'}
+            {isOpening ? 'Opening Our Universe...' : `Enter ${archive.config.siteTitle}`}
           </span>
         </button>
       </div>

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { CalendarHeart, Heart, Pencil, RotateCcw, Sparkles } from 'lucide-react';
 import { useArchive } from '../context/ArchiveContext';
-import { ImageUploadField } from './ArchiveEditorUI';
+import { ClickablePhoto, ImageUploadField } from './ArchiveEditorUI';
+import PhotoModal from './PhotoModal';
 import './CountdownClock.css';
 
 function getTimeParts(msDiff) {
@@ -56,7 +57,7 @@ function getEffectiveTargetMs(targetIso, autoRepeat, nowMs) {
 }
 
 export default function CountdownClock() {
-  const { rawState, archive, updateArchive } = useArchive();
+  const { rawState, archive, updateArchive, isNightMode } = useArchive();
   const {
     relationshipStartDate,
     nextAnniversaryDate,
@@ -67,6 +68,7 @@ export default function CountdownClock() {
 
   const [now, setNow] = useState(() => Date.now());
   const [showSettings, setShowSettings] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -91,7 +93,7 @@ export default function CountdownClock() {
     patchConfig({
       relationshipStartDate: '2024-06-15T00:00:00',
       nextAnniversaryDate: '2027-06-15T00:00:00',
-      anniversaryLabel: 'Our Anniversary',
+      anniversaryLabel: isNightMode ? 'Midnight Milestone' : 'Our Anniversary',
       anniversaryAutoRepeat: true,
       anniversaryPhoto: '',
     });
@@ -105,9 +107,14 @@ export default function CountdownClock() {
         </div>
 
         {anniversaryPhotoResolved ? (
-          <div className="countdown-couple-frame">
-            <img src={anniversaryPhotoResolved} alt={anniversaryLabel} />
-          </div>
+          <ClickablePhoto
+            className="countdown-couple-frame"
+            src={anniversaryPhotoResolved}
+            alt={anniversaryLabel}
+            onPreview={() => setPreviewOpen(true)}
+            onPhotoSelectToken={(token) => patchConfig({ anniversaryPhoto: token })}
+            plusTitle="Change anniversary photo from gallery"
+          />
         ) : (
           <div className="countdown-hourglass-wrap" aria-hidden="true">
             <svg viewBox="0 0 120 170" className="hourglass-svg">
@@ -249,6 +256,26 @@ export default function CountdownClock() {
           </div>
         )}
       </div>
+
+      <PhotoModal
+        item={
+          previewOpen && anniversaryPhotoResolved
+            ? {
+                src: anniversaryPhotoResolved,
+                category: 'Our Anniversary',
+                date: toLocalDateInput(relationshipStartDate),
+                title: anniversaryLabel,
+                description: `${together.days} days, ${together.hours} hours, ${together.minutes} minutes & counting together ♥`,
+              }
+            : null
+        }
+        onClose={() => setPreviewOpen(false)}
+        onPhotoSelectToken={(token) => patchConfig({ anniversaryPhoto: token })}
+        onEditDetails={() => {
+          setPreviewOpen(false);
+          setShowSettings(true);
+        }}
+      />
     </div>
   );
 }

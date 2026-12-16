@@ -1,7 +1,70 @@
 import React, { useState } from 'react';
-import { Check, ImagePlus, Music, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, ImagePlus, Music, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
 import { useArchive } from '../context/ArchiveContext';
+import PhotoModal from './PhotoModal';
 import './ArchiveEditorUI.css';
+
+/**
+ * Renders either an image or video smoothly based on media kind.
+ * Thumbnails show the first frame (`#t=0.05`) + a subtle Video pill; modals render full controls.
+ */
+export function ArchiveMedia({
+  src,
+  alt = '',
+  className = '',
+  controls = false,
+  autoPlay = false,
+  showVideoBadge = true,
+  loading = 'lazy',
+}) {
+  const { isVideoMedia } = useArchive();
+  const isVideo = isVideoMedia(src);
+
+  if (isVideo) {
+    if (controls) {
+      return (
+        <video
+          key={src}
+          src={src}
+          controls
+          autoPlay={autoPlay}
+          playsInline
+          className={className}
+        />
+      );
+    }
+
+    return (
+      <>
+        <video
+          src={`${src}#t=0.05`}
+          muted
+          playsInline
+          preload="metadata"
+          className={className}
+        />
+        {showVideoBadge && (
+          <span className="media-video-pill" aria-hidden="true">
+            <Play size={10} fill="currentColor" /> Video
+          </span>
+        )}
+      </>
+    );
+  }
+
+  return <img src={src} alt={alt} className={className} loading={loading} />;
+}
+
+export function ArchiveNoticeToast() {
+  const { mediaNotice } = useArchive();
+  if (!mediaNotice) return null;
+
+  return (
+    <div className="archive-toast" role="status" aria-live="polite">
+      {mediaNotice}
+    </div>
+  );
+}
 
 export function ChapterEditToolbar({
   addLabel,
@@ -33,14 +96,16 @@ export function ChapterEditToolbar({
 }
 
 export function ImageUploadField({
-  label = 'Photo',
+  label = 'Photo or Video',
   previewSrc,
   onSelectToken,
   onClear,
   allowRemove = false,
+  allowVideo = true,
 }) {
   const { storeMediaFile } = useArchive();
   const [busy, setBusy] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
@@ -48,7 +113,7 @@ export function ImageUploadField({
     if (!file) return;
     setBusy(true);
     try {
-      const token = await storeMediaFile(file, 'image');
+      const token = await storeMediaFile(file, allowVideo ? 'media' : 'image');
       if (token) onSelectToken(token);
     } finally {
       setBusy(false);
@@ -60,18 +125,41 @@ export function ImageUploadField({
       <span className="editor-field-label">{label}</span>
       <div className="editor-image-row">
         {previewSrc ? (
-          <img src={previewSrc} alt="" className="editor-image-thumb" />
+          <button
+            type="button"
+            className="editor-thumb-btn"
+            onClick={() => setPreviewOpen(true)}
+            title="Click to view full media"
+            aria-label={`View full media: ${label}`}
+          >
+            <ArchiveMedia
+              src={previewSrc}
+              alt={label}
+              className="editor-image-thumb"
+              showVideoBadge={false}
+            />
+          </button>
         ) : (
-          <div className="editor-image-placeholder">No photo</div>
+          <div className="editor-image-placeholder">
+            {allowVideo ? 'No media' : 'No photo'}
+          </div>
         )}
 
         <div className="editor-image-btns">
           <label className="btn-ghost editor-file-label">
             <ImagePlus size={15} />
-            {busy ? 'Saving...' : previewSrc ? 'Change Photo' : 'Choose Photo'}
+            {busy
+              ? 'Saving...'
+              : previewSrc
+                ? allowVideo
+                  ? 'Change Photo / Video'
+                  : 'Change Photo'
+                : allowVideo
+                  ? 'Choose Photo / Video'
+                  : 'Choose Photo'}
             <input
               type="file"
-              accept="image/*"
+              accept={allowVideo ? 'image/*,video/*' : 'image/*'}
               onChange={handleFile}
               hidden
             />
@@ -84,32 +172,65 @@ export function ImageUploadField({
           )}
         </div>
       </div>
+
+      <PhotoModal
+        elevated
+        item={
+          previewOpen && previewSrc
+            ? {
+                src: previewSrc,
+                category: 'Media Preview',
+                title: label,
+              }
+            : null
+        }
+        onClose={() => setPreviewOpen(false)}
+      />
     </div>
   );
 }
 
 /**
- * Direct frosted `+` icon placed on an image corner that opens the device photo gallery
- * and saves the picked image straight into IndexedDB without extra steps.
+ * Direct frosted `+` icon placed on a media corner that opens the device gallery
+ * (photos & videos) and saves the picked file straight into IndexedDB.
  */
 export function PhotoGalleryPlusBadge({
   onTokenSelected,
-  title = 'Choose photo from gallery',
+  onTokensSelected,
+  multiple = false,
+  title = 'Choose photo or video from gallery',
   corner = 'bottom-right',
   className = '',
+  allowVideo = true,
 }) {
-  const { storeMediaFile } = useArchive();
+  const { storeMediaFile, storeMediaFiles } = useArchive();
   const [busy, setBusy] = useState(false);
 
   const handlePick = async (e) => {
-    const file = e.target.files?.[0];
+    const files = Array.from(e.target.files || []);
     e.target.value = '';
-    if (!file) return;
+    if (!files.length) return;
     setBusy(true);
     try {
-      const token = await storeMediaFile(file, 'image');
-      if (token && onTokenSelected) {
-        onTokenSelected(token);
+      const kind = allowVideo ? 'media' : 'image';
+      if (multiple && typeof storeMediaFiles === 'function') {
+        const tokens = await storeMediaFiles(files, kind);
+        if (tokens.length) {
+          if (onTokensSelected) {
+            onTokensSelected(tokens);
+          } else if (onTokenSelected) {
+            onTokenSelected(tokens[0]);
+          }
+        }
+      } else {
+        const token = await storeMediaFile(files[0], kind);
+        if (token) {
+          if (onTokensSelected) {
+            onTokensSelected([token]);
+          } else if (onTokenSelected) {
+            onTokenSelected(token);
+          }
+        }
       }
     } finally {
       setBusy(false);
@@ -125,8 +246,53 @@ export function PhotoGalleryPlusBadge({
       onKeyDown={(e) => e.stopPropagation()}
     >
       <Plus size={15} strokeWidth={2.5} />
-      <input type="file" accept="image/*" onChange={handlePick} hidden />
+      <input
+        type="file"
+        accept={allowVideo ? 'image/*,video/*' : 'image/*'}
+        multiple={multiple}
+        onChange={handlePick}
+        hidden
+      />
     </label>
+  );
+}
+
+/**
+ * Clickable media container that opens full-screen PhotoModal on click
+ * while keeping the corner gallery `+` picker independent.
+ */
+export function ClickablePhoto({
+  src,
+  alt,
+  onPreview,
+  onPhotoSelectToken,
+  plusTitle = 'Choose photo or video from gallery',
+  plusCorner = 'bottom-right',
+  allowVideo = true,
+  className = '',
+  children = null,
+}) {
+  return (
+    <div className={className}>
+      <button
+        type="button"
+        className="photo-preview-trigger"
+        onClick={onPreview}
+        aria-label={`View media: ${alt || 'Keepsake memory'}`}
+        title="Click to view full photo or play video"
+      >
+        <ArchiveMedia src={src} alt={alt || ''} />
+      </button>
+      {onPhotoSelectToken && (
+        <PhotoGalleryPlusBadge
+          corner={plusCorner}
+          onTokenSelected={onPhotoSelectToken}
+          title={plusTitle}
+          allowVideo={allowVideo}
+        />
+      )}
+      {children}
+    </div>
   );
 }
 
