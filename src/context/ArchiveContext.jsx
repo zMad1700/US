@@ -40,6 +40,7 @@ import {
   loadArchiveState,
   saveArchiveState,
   saveMediaBlob,
+  yieldToFrame,
 } from '../utils/archiveDb';
 
 const MEDIA_PREFIX = 'idb://';
@@ -345,7 +346,7 @@ export function ArchiveProvider({ children }) {
       if (themeMeta) {
         themeMeta.setAttribute(
           'content',
-          themeMode === 'night' ? '#030912' : '#10090D'
+          themeMode === 'night' ? '#02060e' : '#0c0722'
         );
       }
     }
@@ -531,8 +532,8 @@ export function ArchiveProvider({ children }) {
     });
   }, []);
 
-  // Upload an image, video, or audio file into IndexedDB and return its `idb://<id>` token
-  const storeMediaFile = useCallback(
+  // Persist a single photo/video/audio into IndexedDB without triggering state yet
+  const persistMediaBlobOnly = useCallback(
     async (file, kind = 'image') => {
       if (!file) return null;
 
@@ -557,24 +558,7 @@ export function ArchiveProvider({ children }) {
         await saveMediaBlob(id, processed);
         const token = `${MEDIA_PREFIX}${id}`;
         const objectUrl = URL.createObjectURL(processed);
-
-        setMediaUrls((prev) => {
-          const next = { ...prev, [token]: objectUrl };
-          mediaUrlsRef.current = next;
-          return next;
-        });
-
-        setMediaKinds((prev) => {
-          const next = {
-            ...prev,
-            [token]: resolvedKind,
-            [objectUrl]: resolvedKind,
-          };
-          mediaKindsRef.current = next;
-          return next;
-        });
-
-        return token;
+        return { token, objectUrl, resolvedKind };
       } catch {
         showMediaNotice(
           'Could not save this file on your device. Try a smaller file or free up storage.'
@@ -585,18 +569,81 @@ export function ArchiveProvider({ children }) {
     [showMediaNotice]
   );
 
-  // Upload multiple photos/videos sequentially to avoid mobile memory spikes
+  // Upload an image, video, or audio file into IndexedDB and return its `idb://<id>` token
+  const storeMediaFile = useCallback(
+    async (file, kind = 'image') => {
+      const saved = await persistMediaBlobOnly(file, kind);
+      if (!saved) return null;
+
+      setMediaUrls((prev) => {
+        const next = { ...prev, [saved.token]: saved.objectUrl };
+        mediaUrlsRef.current = next;
+        return next;
+      });
+
+      setMediaKinds((prev) => {
+        const next = {
+          ...prev,
+          [saved.token]: saved.resolvedKind,
+          [saved.objectUrl]: saved.resolvedKind,
+        };
+        mediaKindsRef.current = next;
+        return next;
+      });
+
+      return saved.token;
+    },
+    [persistMediaBlobOnly]
+  );
+
+  // Upload multiple photos/videos sequentially (yielding each frame to avoid APK UI lag)
+  // and commit React state in a single atomic batch
   const storeMediaFiles = useCallback(
     async (fileList, kind = 'media') => {
       const files = Array.from(fileList || []);
-      const tokens = [];
-      for (const file of files) {
-        const token = await storeMediaFile(file, kind);
-        if (token) tokens.push(token);
+      if (!files.length) return [];
+
+      if (files.length > 1) {
+        showMediaNotice(`Saving ${files.length} memories to your device...`);
       }
-      return tokens;
+
+      const savedEntries = [];
+      for (const file of files) {
+        const saved = await persistMediaBlobOnly(file, kind);
+        if (saved) savedEntries.push(saved);
+        await yieldToFrame();
+      }
+
+      if (!savedEntries.length) return [];
+
+      setMediaUrls((prev) => {
+        const next = { ...prev };
+        savedEntries.forEach((entry) => {
+          next[entry.token] = entry.objectUrl;
+        });
+        mediaUrlsRef.current = next;
+        return next;
+      });
+
+      setMediaKinds((prev) => {
+        const next = { ...prev };
+        savedEntries.forEach((entry) => {
+          next[entry.token] = entry.resolvedKind;
+          next[entry.objectUrl] = entry.resolvedKind;
+        });
+        mediaKindsRef.current = next;
+        return next;
+      });
+
+      if (savedEntries.length > 1) {
+        showMediaNotice(
+          `Saved ${savedEntries.length} ${savedEntries.length === 1 ? 'memory' : 'memories'} smoothly!`
+        );
+      }
+
+      return savedEntries.map((entry) => entry.token);
     },
-    [storeMediaFile]
+    [persistMediaBlobOnly, showMediaNotice]
   );
 
   // Export customized archive (supports both sides + backward compatibility)

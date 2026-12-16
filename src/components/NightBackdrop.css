@@ -95,8 +95,9 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(2, 6, 14, 0.16) 0%,
-    rgba(4, 15, 28, 0.04) 46%,
+    #02060e 0%,
+    rgba(2, 6, 14, 0.76) calc(env(safe-area-inset-top, 16px) + 18px),
+    rgba(4, 15, 28, 0.04) calc(env(safe-area-inset-top, 16px) + 64px),
     rgba(1, 3, 7, 0.36) 100%
   );
 }

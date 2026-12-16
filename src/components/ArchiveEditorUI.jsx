@@ -5,9 +5,132 @@ import { useArchive } from '../context/ArchiveContext';
 import PhotoModal from './PhotoModal';
 import './ArchiveEditorUI.css';
 
+const videoPosterCache = new Map();
+const posterWaiters = new Map();
+const posterQueue = [];
+let posterWorkerBusy = false;
+
+function pumpPosterQueue() {
+  if (posterWorkerBusy || posterQueue.length === 0) return;
+  if (typeof document === 'undefined') return;
+  posterWorkerBusy = true;
+
+  const src = posterQueue.shift();
+  const finish = (posterUrl) => {
+    videoPosterCache.set(src, posterUrl);
+    const cbs = posterWaiters.get(src) || [];
+    posterWaiters.delete(src);
+    cbs.forEach((cb) => cb(posterUrl));
+    posterWorkerBusy = false;
+    window.setTimeout(pumpPosterQueue, 16);
+  };
+
+  let settled = false;
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'auto';
+
+  const cleanup = () => {
+    window.clearTimeout(timer);
+    video.onloadeddata = null;
+    video.onseeked = null;
+    video.onerror = null;
+    video.removeAttribute('src');
+    video.load();
+  };
+
+  const timer = window.setTimeout(() => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    finish('fallback');
+  }, 3500);
+
+  const captureFrame = () => {
+    if (settled) return;
+    try {
+      const vw = video.videoWidth || 480;
+      const vh = video.videoHeight || 360;
+      const maxEdge = 640;
+      const scale = Math.min(1, maxEdge / Math.max(vw, vh));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(vw * scale));
+      canvas.height = Math.max(1, Math.round(vh * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('no-ctx');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(
+        (blob) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          finish(blob ? URL.createObjectURL(blob) : 'fallback');
+        },
+        'image/jpeg',
+        0.78
+      );
+    } catch {
+      settled = true;
+      cleanup();
+      finish('fallback');
+    }
+  };
+
+  video.onloadeddata = () => {
+    if (settled) return;
+    try {
+      const seekTarget = Number.isFinite(video.duration) && video.duration > 0.2 ? 0.08 : 0;
+      if (seekTarget > 0) {
+        video.currentTime = seekTarget;
+      } else {
+        captureFrame();
+      }
+    } catch {
+      captureFrame();
+    }
+  };
+  video.onseeked = captureFrame;
+  video.onerror = () => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    finish('fallback');
+  };
+  video.src = src;
+}
+
+function requestVideoPoster(src, onResult) {
+  if (!src) return () => {};
+  const cached = videoPosterCache.get(src);
+  if (cached) {
+    onResult(cached);
+    return () => {};
+  }
+  const existingWaiters = posterWaiters.get(src);
+  if (existingWaiters) {
+    existingWaiters.push(onResult);
+  } else {
+    posterWaiters.set(src, [onResult]);
+    posterQueue.push(src);
+    pumpPosterQueue();
+  }
+  return () => {
+    const list = posterWaiters.get(src);
+    if (!list) return;
+    const filtered = list.filter((cb) => cb !== onResult);
+    if (filtered.length) {
+      posterWaiters.set(src, filtered);
+    } else {
+      posterWaiters.delete(src);
+    }
+  };
+}
+
 /**
  * Renders either an image or video smoothly based on media kind.
- * Thumbnails show the first frame (`#t=0.05`) + a subtle Video pill; modals render full controls.
+ * Thumbnails convert videos into lightweight cached poster frames to avoid multi-decoder mobile lag;
+ * full preview modals render the live `<video controls>` player.
  */
 export function ArchiveMedia({
   src,
@@ -20,6 +143,23 @@ export function ArchiveMedia({
 }) {
   const { isVideoMedia } = useArchive();
   const isVideo = isVideoMedia(src);
+  const [posterUrl, setPosterUrl] = useState(() =>
+    isVideo && !controls ? videoPosterCache.get(src) || null : null
+  );
+
+  useEffect(() => {
+    if (!isVideo || controls || !src) {
+      setPosterUrl(null);
+      return undefined;
+    }
+    const cached = videoPosterCache.get(src);
+    if (cached) {
+      setPosterUrl(cached);
+      return undefined;
+    }
+    setPosterUrl(null);
+    return requestVideoPoster(src, setPosterUrl);
+  }, [isVideo, controls, src]);
 
   if (isVideo) {
     if (controls) {
@@ -35,15 +175,22 @@ export function ArchiveMedia({
       );
     }
 
+    const hasCachedImage =
+      typeof posterUrl === 'string' && posterUrl !== 'fallback';
+
     return (
       <>
-        <video
-          src={`${src}#t=0.05`}
-          muted
-          playsInline
-          preload="metadata"
-          className={className}
-        />
+        {hasCachedImage ? (
+          <img src={posterUrl} alt={alt} className={className} loading={loading} />
+        ) : (
+          <video
+            src={`${src}#t=0.05`}
+            muted
+            playsInline
+            preload="metadata"
+            className={className}
+          />
+        )}
         {showVideoBadge && (
           <span className="media-video-pill" aria-hidden="true">
             <Play size={10} fill="currentColor" /> Video
@@ -252,6 +399,7 @@ export function PhotoGalleryPlusBadge({
         className="sr-file-input"
         accept={allowVideo ? 'image/*,video/*' : 'image/*'}
         multiple={multiple}
+        disabled={busy}
         onChange={handlePick}
       />
     </label>

@@ -29,6 +29,7 @@ import {
   useArchive,
 } from '../context/ArchiveContext';
 import { useGsapScope } from '../hooks/useGsapReveal';
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import './ScrapbookPage.css';
 
 // Group items per wire row so every clothespin clamps directly to its row's fairy-light wire
@@ -59,6 +60,7 @@ export default function ScrapbookPage() {
   const polaroids = archive.polaroids;
 
   const scopeRef = useRef(null);
+  const isLiteMode = usePerformanceMode();
   const [rowSize, setRowSize] = useState(getResponsiveRowSize);
   const [albumIdx, setAlbumIdx] = useState(null);
   const [activeItemIdx, setActiveItemIdx] = useState(null);
@@ -137,6 +139,18 @@ export default function ScrapbookPage() {
 
     const items = g.utils.toArray('.scrapbook-grid-item');
     if (!items.length) return;
+    if (isLiteMode) {
+      g.from(items, {
+        y: 12,
+        opacity: 0,
+        duration: 0.42,
+        stagger: 0.04,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      return;
+    }
+
     const isNarrowMobile =
       typeof window !== 'undefined' && window.innerWidth <= 600;
     g.from(items, {
@@ -171,7 +185,7 @@ export default function ScrapbookPage() {
         });
       },
     });
-  }, [polaroids.length, rowSize]);
+  }, [polaroids.length, rowSize, isLiteMode]);
 
   useEffect(() => {
     setAlbumIdx(null);

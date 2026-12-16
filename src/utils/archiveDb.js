@@ -128,42 +128,89 @@ export async function clearArchiveDb() {
 }
 
 /**
- * Resize huge camera images cleanly (keeping crisp quality <= 1600px) so
- * mobile storage & export packages stay fast and light.
+ * Yield back to browser compositor frame cleanly between heavy batch items
+ * so Android WebView / mobile UI stays responsive while uploading photos/videos.
  */
-export async function compressImageToBlob(file, maxDimension = 1600, quality = 0.88) {
+export function yieldToFrame() {
+  if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+    return new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
+  }
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+function drawResizedToBlob(source, rawW, rawH, file, maxDimension, quality) {
+  let width = rawW;
+  let height = rawH;
+  if (!width || !height || (width <= maxDimension && height <= maxDimension)) {
+    return Promise.resolve(file);
+  }
+  const scale = Math.min(maxDimension / width, maxDimension / height);
+  width = Math.max(1, Math.round(width * scale));
+  height = Math.max(1, Math.round(height * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return Promise.resolve(file);
+
+  ctx.drawImage(source, 0, 0, width, height);
+  // Keep smaller PNGs lossless for alpha, convert oversized >1.2MB screenshots/photos to crisp JPEG
+  const keepPng = file.type === 'image/png' && file.size < 1200 * 1024;
+  const outMime = keepPng ? 'image/png' : 'image/jpeg';
+  return new Promise((resolve) => {
+    canvas.toBlob(
+      (blob) => resolve(blob || file),
+      outMime,
+      outMime === 'image/jpeg' ? quality : undefined
+    );
+  });
+}
+
+/**
+ * Resize huge camera images smoothly using hardware-accelerated createImageBitmap
+ * when available (keeping crisp quality <= 1440px and fast mobile upload UX).
+ */
+export async function compressImageToBlob(file, maxDimension = 1440, quality = 0.86) {
   if (!file || !file.type.startsWith('image/')) return file;
-  if (file.type === 'image/svg+xml' || file.size < 350 * 1024) return file;
+  if (file.type === 'image/svg+xml' || file.type === 'image/gif' || file.size < 280 * 1024) {
+    return file;
+  }
+
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      try {
+        return await drawResizedToBlob(
+          bitmap,
+          bitmap.width,
+          bitmap.height,
+          file,
+          maxDimension,
+          quality
+        );
+      } finally {
+        bitmap.close?.();
+      }
+    } catch {
+      // Fall back cleanly to HTMLImageElement path below
+    }
+  }
 
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => {
+    img.onload = async () => {
       URL.revokeObjectURL(url);
-      let { width, height } = img;
-      if (!width || !height || (width <= maxDimension && height <= maxDimension)) {
-        resolve(file);
-        return;
-      }
-      const scale = Math.min(maxDimension / width, maxDimension / height);
-      width = Math.max(1, Math.round(width * scale));
-      height = Math.max(1, Math.round(height * scale));
-
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        resolve(file);
-        return;
-      }
-      ctx.drawImage(img, 0, 0, width, height);
-      const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-      canvas.toBlob(
-        (blob) => resolve(blob || file),
-        outMime,
-        outMime === 'image/jpeg' ? quality : undefined
+      const blob = await drawResizedToBlob(
+        img,
+        img.naturalWidth || img.width,
+        img.naturalHeight || img.height,
+        file,
+        maxDimension,
+        quality
       );
+      resolve(blob);
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);

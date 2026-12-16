@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { useArchive } from '../context/ArchiveContext';
+import { usePerformanceMode } from '../hooks/usePerformanceMode';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 /**
@@ -11,9 +12,10 @@ export default function CursorAura() {
   const { isNightMode } = useArchive();
   const auraRef = useRef(null);
   const reducedMotion = useReducedMotion();
+  const isLiteMode = usePerformanceMode();
 
   useEffect(() => {
-    if (reducedMotion || typeof window === 'undefined') return undefined;
+    if (reducedMotion || isLiteMode || typeof window === 'undefined') return undefined;
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
     if (isTouch || !auraRef.current) return undefined;
 
@@ -40,9 +42,9 @@ export default function CursorAura() {
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('mouseleave', onLeave);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, isLiteMode]);
 
-  if (reducedMotion) return null;
+  if (reducedMotion || isLiteMode) return null;
 
   return (
     <div

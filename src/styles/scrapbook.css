@@ -401,6 +401,12 @@
   .topnav-mode-pill,
   .home-hero-badge,
   .home-preview-card,
+  .twilight-cta-pill,
+  .twilight-secondary-pill,
+  .coverflow-card,
+  .coverflow-nav-btn,
+  .media-video-pill,
+  .album-close-btn,
   .entry-mode-switcher,
   .entry-tap-pill,
   .entry-gate-backdrop-blur,
@@ -415,6 +421,39 @@
     -webkit-backdrop-filter: none !important;
   }
 
+  .fairy-bulb {
+    animation: none !important;
+    box-shadow: 0 0 8px 2px rgba(255, 224, 158, 0.78);
+  }
+
+  html[data-theme='night'] .fairy-bulb {
+    box-shadow: 0 0 8px 2px rgba(124, 196, 255, 0.78);
+  }
+
+  html[data-theme='night'] .fairy-bulb:nth-child(odd) {
+    box-shadow: 0 0 8px 2px rgba(255, 92, 108, 0.78);
+  }
+
+  .shooting-star-tail,
+  .glow-heart-svg,
+  .countdown-glowing-heart {
+    filter: none !important;
+  }
+
+  .polaroid-card--album,
+  .polaroid-card--stacked {
+    box-shadow:
+      4px 5px 0 -1px #e2cdb8,
+      0 10px 22px rgba(0, 0, 0, 0.55);
+  }
+
+  html[data-theme='night'] .polaroid-card--album,
+  html[data-theme='night'] .polaroid-card--stacked {
+    box-shadow:
+      4px 5px 0 -1px #101b2d,
+      0 12px 24px rgba(0, 0, 0, 0.68);
+  }
+
   .velvet-card {
     background: linear-gradient(155deg, rgba(28, 14, 24, 0.93), rgba(14, 7, 13, 0.96));
   }
@@ -426,13 +465,13 @@
   .photo-modal-backdrop,
   .editor-modal-backdrop,
   .album-gallery-backdrop {
-    background: rgba(8, 3, 6, 0.9);
+    background: linear-gradient(180deg, #0c0722 0%, rgba(12, 6, 18, 0.92) 72px);
   }
 
   html[data-theme='night'] .photo-modal-backdrop,
   html[data-theme='night'] .editor-modal-backdrop,
   html[data-theme='night'] .album-gallery-backdrop {
-    background: rgba(3, 8, 17, 0.92);
+    background: linear-gradient(180deg, #02060e 0%, rgba(3, 8, 17, 0.94) 72px);
   }
 
   .entry-gate-backdrop-blur {

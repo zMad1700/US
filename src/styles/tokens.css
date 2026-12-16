@@ -1,6 +1,6 @@
 :root {
   /* Core Dark Vintage Romantic Palette */
-  --bg-primary: #10090d;
+  --bg-primary: #0c0722;
   --bg-secondary: #1b1017;
   --bg-elevated: #24141e;
   --bg-glass: rgba(27, 16, 23, 0.78);
@@ -47,7 +47,7 @@
 
 :root[data-theme='night'] {
   /* Midnight Constellation & Crimson Heart Palette */
-  --bg-primary: #030912;
+  --bg-primary: #02060e;
   --bg-secondary: #071525;
   --bg-elevated: #0c1f34;
   --bg-glass: rgba(7, 21, 37, 0.8);
