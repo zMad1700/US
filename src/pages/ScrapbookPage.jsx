@@ -31,13 +31,20 @@ import {
 import { useGsapScope } from '../hooks/useGsapReveal';
 import './ScrapbookPage.css';
 
-// Group items into rows of 3 so every clothespin clamps directly to its row's fairy-light wire
+// Group items per wire row so every clothespin clamps directly to its row's fairy-light wire
 function chunkRows(items, size = 3) {
   const rows = [];
   for (let i = 0; i < items.length; i += size) {
     rows.push(items.slice(i, i + size));
   }
   return rows;
+}
+
+function getResponsiveRowSize() {
+  if (typeof window === 'undefined') return 3;
+  const vw = window.innerWidth;
+  if (vw > 600 && vw <= 960) return 2;
+  return 3;
 }
 
 export default function ScrapbookPage() {
@@ -52,6 +59,7 @@ export default function ScrapbookPage() {
   const polaroids = archive.polaroids;
 
   const scopeRef = useRef(null);
+  const [rowSize, setRowSize] = useState(getResponsiveRowSize);
   const [albumIdx, setAlbumIdx] = useState(null);
   const [activeItemIdx, setActiveItemIdx] = useState(null);
   const [albumDraft, setAlbumDraft] = useState(null);
@@ -65,12 +73,25 @@ export default function ScrapbookPage() {
   const [noteDraft, setNoteDraft] = useState({ headline: '', body: '' });
 
   const slotsWithAdd = [...polaroids, { id: '__add_slot__', isAddSlot: true }];
-  const rows = chunkRows(slotsWithAdd, 3);
+  const rows = chunkRows(slotsWithAdd, rowSize);
   const currentAlbum = albumIdx !== null ? polaroids[albumIdx] || null : null;
   const activeMediaItem =
     currentAlbum && activeItemIdx !== null
       ? currentAlbum.items[activeItemIdx] || null
       : null;
+
+  useEffect(() => {
+    const syncRowSize = () => {
+      const next = getResponsiveRowSize();
+      setRowSize((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener('resize', syncRowSize);
+    window.addEventListener('orientationchange', syncRowSize);
+    return () => {
+      window.removeEventListener('resize', syncRowSize);
+      window.removeEventListener('orientationchange', syncRowSize);
+    };
+  }, []);
 
   // Keep every clothespin clamped onto the 100vw curved wire on multi-column layouts
   useEffect(() => {
@@ -98,7 +119,7 @@ export default function ScrapbookPage() {
       window.removeEventListener('resize', syncPinsToWire);
       window.removeEventListener('orientationchange', syncPinsToWire);
     };
-  }, [polaroids.length]);
+  }, [polaroids.length, rowSize]);
 
   useGsapScope(scopeRef, (g) => {
     const wires = scopeRef.current.querySelectorAll('.fairy-wire-path');
@@ -150,7 +171,7 @@ export default function ScrapbookPage() {
         });
       },
     });
-  }, [polaroids.length]);
+  }, [polaroids.length, rowSize]);
 
   useEffect(() => {
     setAlbumIdx(null);
@@ -159,6 +180,17 @@ export default function ScrapbookPage() {
     setItemDraft(null);
     setCreateModalOpen(false);
   }, [isNightMode]);
+
+  const isAlbumOpen = Boolean(currentAlbum);
+
+  useEffect(() => {
+    if (!isAlbumOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isAlbumOpen]);
 
   useEffect(() => {
     if (!currentAlbum) return undefined;
@@ -508,7 +540,7 @@ export default function ScrapbookPage() {
                   }`}
                 >
                   {rowItems.map((item, colIdx) => {
-                    const globalIdx = rowIdx * 3 + colIdx;
+                    const globalIdx = rowIdx * rowSize + colIdx;
 
                     if (item.isAddSlot) {
                       return (
@@ -654,11 +686,11 @@ export default function ScrapbookPage() {
                     </span>
                     <input
                       type="file"
+                      className="sr-file-input"
                       accept="image/*,video/*"
                       multiple
                       onChange={handleAlbumFilePick}
                       disabled={albumUploadBusy}
-                      hidden
                     />
                   </label>
                 </div>
@@ -713,11 +745,11 @@ export default function ScrapbookPage() {
                       </span>
                       <input
                         type="file"
+                        className="sr-file-input"
                         accept="image/*,video/*"
                         multiple
                         onChange={handleAlbumFilePick}
                         disabled={albumUploadBusy}
-                        hidden
                       />
                     </label>
                   </div>
@@ -914,6 +946,7 @@ export default function ScrapbookPage() {
                       : 'Choose Photos / Videos'}
                     <input
                       type="file"
+                      className="sr-file-input"
                       accept="image/*,video/*"
                       multiple
                       onChange={(e) => {
@@ -923,7 +956,6 @@ export default function ScrapbookPage() {
                           setCreateFiles((prev) => [...prev, ...picked]);
                         }
                       }}
-                      hidden
                     />
                   </label>
                   {createFiles.length > 0 && (

@@ -522,30 +522,37 @@ export function ArchiveProvider({ children }) {
         return null;
       }
 
-      const processed =
-        resolvedKind === 'image' ? await compressImageToBlob(file) : file;
-      const id = `${resolvedKind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      await saveMediaBlob(id, processed);
-      const token = `${MEDIA_PREFIX}${id}`;
-      const objectUrl = URL.createObjectURL(processed);
+      try {
+        const processed =
+          resolvedKind === 'image' ? await compressImageToBlob(file) : file;
+        const id = `${resolvedKind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        await saveMediaBlob(id, processed);
+        const token = `${MEDIA_PREFIX}${id}`;
+        const objectUrl = URL.createObjectURL(processed);
 
-      setMediaUrls((prev) => {
-        const next = { ...prev, [token]: objectUrl };
-        mediaUrlsRef.current = next;
-        return next;
-      });
+        setMediaUrls((prev) => {
+          const next = { ...prev, [token]: objectUrl };
+          mediaUrlsRef.current = next;
+          return next;
+        });
 
-      setMediaKinds((prev) => {
-        const next = {
-          ...prev,
-          [token]: resolvedKind,
-          [objectUrl]: resolvedKind,
-        };
-        mediaKindsRef.current = next;
-        return next;
-      });
+        setMediaKinds((prev) => {
+          const next = {
+            ...prev,
+            [token]: resolvedKind,
+            [objectUrl]: resolvedKind,
+          };
+          mediaKindsRef.current = next;
+          return next;
+        });
 
-      return token;
+        return token;
+      } catch {
+        showMediaNotice(
+          'Could not save this file on your device. Try a smaller file or free up storage.'
+        );
+        return null;
+      }
     },
     [showMediaNotice]
   );

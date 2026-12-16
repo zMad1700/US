@@ -160,9 +160,9 @@ export function ImageUploadField({
                   : 'Choose Photo'}
             <input
               type="file"
+              className="sr-file-input"
               accept={allowVideo ? 'image/*,video/*' : 'image/*'}
               onChange={handleFile}
-              hidden
             />
           </label>
 
@@ -249,10 +249,10 @@ export function PhotoGalleryPlusBadge({
       <Plus size={15} strokeWidth={2.5} />
       <input
         type="file"
+        className="sr-file-input"
         accept={allowVideo ? 'image/*,video/*' : 'image/*'}
         multiple={multiple}
         onChange={handlePick}
-        hidden
       />
     </label>
   );
@@ -347,7 +347,7 @@ export function AudioUploadField({
       <label className="btn-ghost editor-file-label">
         <Music size={15} />
         {busy ? 'Saving Audio...' : hasAudio ? 'Replace MP3 / Audio' : 'Choose MP3 / Audio File'}
-        <input type="file" accept="audio/*" onChange={handleAudio} hidden />
+        <input type="file" className="sr-file-input" accept="audio/*" onChange={handleAudio} />
       </label>
     </div>
   );
@@ -355,6 +355,9 @@ export function AudioUploadField({
 
 export function EditorModal({ title, onClose, children }) {
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         if (document.querySelector('.photo-modal-backdrop--top')) return;
@@ -363,7 +366,10 @@ export function EditorModal({ title, onClose, children }) {
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown, true);
+    };
   }, [onClose]);
 
   const modalNode = (
