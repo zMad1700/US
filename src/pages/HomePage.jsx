@@ -116,9 +116,13 @@ export default function HomePage({ tracks = [], audioState }) {
   const marqueeTrackRef = useRef(null);
   const marqueeItemsRef = useRef([]);
   const marqueePausedRef = useRef(false);
+  const interludeRef = useRef(null);
+  const footerRef = useRef(null);
 
   const [activeChapter, setActiveChapter] = useState(0);
   const [selectedPolaroidIdx, setSelectedPolaroidIdx] = useState(null);
+  const [interludeVisible, setInterludeVisible] = useState(false);
+  const [footerRevealed, setFooterRevealed] = useState(false);
 
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
@@ -342,6 +346,44 @@ export default function HomePage({ tracks = [], audioState }) {
     const content = heroRef.current.querySelector('.home-hero-content');
     if (content) content.style.transform = 'translate3d(0, 0, 0)';
   };
+
+  // GPU-only IntersectionObserver triggers for Stage 3 quote reveal + Stage 6 footer wax seal on mobile
+  useEffect(() => {
+    if (reducedMotion || !isLiteMode) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInterludeVisible(true);
+      setFooterRevealed(true);
+      return undefined;
+    }
+
+    const interludeObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setInterludeVisible(entry.isIntersecting);
+      },
+      { rootMargin: '90px 0px', threshold: 0.05 }
+    );
+
+    const footerObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry?.isIntersecting) {
+          setFooterRevealed(true);
+          footerObserver.disconnect();
+        }
+      },
+      { rootMargin: '40px 0px', threshold: 0.15 }
+    );
+
+    if (interludeRef.current) interludeObserver.observe(interludeRef.current);
+    if (footerRef.current) footerObserver.observe(footerRef.current);
+
+    return () => {
+      interludeObserver.disconnect();
+      footerObserver.disconnect();
+    };
+  }, [reducedMotion, isLiteMode]);
 
   useGsapScope(pageRef, (gsapInstance, ScrollTrigger) => {
     if (isLiteMode) {
@@ -627,9 +669,21 @@ export default function HomePage({ tracks = [], audioState }) {
         </section>
 
         {/* STAGE 3: Full-Width Edge-to-Edge Kinetic Ribbon & Borderless Quote */}
-        <section className="home-kinetic-interlude" aria-label="Romantic keepsake interlude">
+        <section
+          ref={interludeRef}
+          className={`home-kinetic-interlude ${isLiteMode ? 'is-lite-interlude' : ''} ${
+            interludeVisible ? 'is-revealed' : ''
+          }`}
+          aria-label="Romantic keepsake interlude"
+        >
           <div className="kinetic-ribbon-track" aria-hidden="true">
-            <div className="kinetic-ribbon kinetic-ribbon-top font-display">
+            <div
+              className={`kinetic-ribbon kinetic-ribbon-top font-display ${
+                isLiteMode && !reducedMotion
+                  ? `is-css-marquee ${interludeVisible ? '' : 'is-paused'}`
+                  : ''
+              }`}
+            >
               <span>Forever & Always</span>
               <span>♥</span>
               <span>Moonlit Memories</span>
@@ -645,8 +699,15 @@ export default function HomePage({ tracks = [], audioState }) {
               <span>Starlit Promises</span>
               <span>♥</span>
               <span>Handwritten Letters</span>
+              <span>♥</span>
             </div>
-            <div className="kinetic-ribbon kinetic-ribbon-bottom font-hand">
+            <div
+              className={`kinetic-ribbon kinetic-ribbon-bottom font-hand ${
+                isLiteMode && !reducedMotion
+                  ? `is-css-marquee ${interludeVisible ? '' : 'is-paused'}`
+                  : ''
+              }`}
+            >
               <span>Every shared glance</span>
               <span>✦</span>
               <span>Wax-sealed letters</span>
@@ -662,6 +723,7 @@ export default function HomePage({ tracks = [], audioState }) {
               <span>Our midnight playlist</span>
               <span>✦</span>
               <span>Polaroids in warm light</span>
+              <span>✦</span>
             </div>
           </div>
 
@@ -787,7 +849,12 @@ export default function HomePage({ tracks = [], audioState }) {
         )}
 
         {/* STAGE 6: Footer Wax-Seal Stamp Dedication */}
-        <footer className="home-footer-note">
+        <footer
+          ref={footerRef}
+          className={`home-footer-note ${isLiteMode ? 'is-lite-footer' : ''} ${
+            footerRevealed ? 'is-revealed' : ''
+          }`}
+        >
           <div className="parchment-note home-parchment-footer">
             <span className="washi-tape washi-tape--top-center" aria-hidden="true" />
             <div className="footer-stamp-wrap" aria-hidden="true">

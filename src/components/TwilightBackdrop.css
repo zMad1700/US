@@ -15,7 +15,7 @@
   height: 100%;
   display: block;
   object-fit: cover;
-  object-position: center 72%;
+  object-position: center bottom;
   opacity: 0.96;
 }
 

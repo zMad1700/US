@@ -295,6 +295,29 @@ export default function TwilightBackdrop() {
                   </g>
                 ))}
               </g>
+              {/* Lightweight GPU City Road Traffic Streaks */}
+              <g opacity="0.88">
+                <g>
+                  <ellipse cx="0" cy="0" rx="7" ry="2.2" fill="#ffd27a" opacity="0.6" />
+                  <circle cx="2" cy="0" r="1.9" fill="#fff2cc" />
+                  <animateMotion dur="5.8s" repeatCount="indefinite" path="M442,542 Q408,582 365,646" />
+                </g>
+                <g>
+                  <ellipse cx="0" cy="0" rx="6.5" ry="2" fill="#ff426e" opacity="0.6" />
+                  <circle cx="-2" cy="0" r="1.7" fill="#ff6f91" />
+                  <animateMotion dur="6.2s" begin="-2.2s" repeatCount="indefinite" path="M365,646 Q408,582 442,542" />
+                </g>
+                <g>
+                  <ellipse cx="0" cy="0" rx="6.5" ry="2" fill="#ffd37d" opacity="0.58" />
+                  <circle cx="2" cy="0" r="1.7" fill="#fff2c8" />
+                  <animateMotion dur="6.4s" begin="-1.1s" repeatCount="indefinite" path="M835,556 Q995,568 1190,594" />
+                </g>
+                <g>
+                  <ellipse cx="0" cy="0" rx="6" ry="2" fill="#ff406c" opacity="0.58" />
+                  <circle cx="-2" cy="0" r="1.6" fill="#ff6f91" />
+                  <animateMotion dur="5.9s" begin="-3.1s" repeatCount="indefinite" path="M1085,632 Q1005,580 920,545" />
+                </g>
+              </g>
             </svg>
           )}
         </>

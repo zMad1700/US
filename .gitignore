@@ -8,3 +8,5 @@ assets/
 android/app/build
 android/.gradle
 android/app/src/main/assets/public
+For-Google-Drive/
+*.apk
