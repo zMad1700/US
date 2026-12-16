@@ -460,6 +460,34 @@ export function ArchiveProvider({ children }) {
     };
   }, []);
 
+  // Show a one-time notice per cache version once offline songs + app are saved
+  useEffect(() => {
+    const notifyIfReady = (detail) => {
+      const { phase, cacheVersion } = detail || {};
+      if (phase !== 'full' || !cacheVersion) return;
+      const seenKey = `our_archive_offline_seen_${cacheVersion}`;
+      try {
+        if (window.localStorage.getItem(seenKey)) return;
+        window.localStorage.setItem(seenKey, '1');
+      } catch {
+        // Ignore private storage errors
+      }
+      showMediaNotice(
+        'App & songs saved offline — you can now open and use Our Archive without Wi-Fi!'
+      );
+    };
+
+    if (window.__ourArchiveOfflinePhase) {
+      notifyIfReady(window.__ourArchiveOfflinePhase);
+    }
+    const onOfflineReady = (event) => notifyIfReady(event.detail);
+
+    window.addEventListener('our-archive-offline-ready', onOfflineReady);
+    return () => {
+      window.removeEventListener('our-archive-offline-ready', onOfflineReady);
+    };
+  }, [showMediaNotice]);
+
   // Determine whether a token or resolved object URL represents a video
   const isVideoMedia = useCallback(
     (value) => {

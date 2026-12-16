@@ -14,6 +14,7 @@ function walkFiles(dir, rootDir) {
       if (
         rel !== '/sw.js' &&
         rel !== '/precache-manifest.json' &&
+        rel !== '/index.html' &&
         rel !== '/_headers'
       ) {
         results.push(rel);
